@@ -15,6 +15,9 @@
 <nav class="bottom"><button onclick="scrollTo(0,0)"><b>⌂</b>หน้าแรก</button><button onclick="document.querySelector('#book').scrollIntoView()"><b>＋</b>จองสนาม</button><button onclick="document.querySelector('#mine').scrollIntoView()"><b>▤</b>การจอง</button><button onclick="document.querySelector('#scheduleDate').scrollIntoView()"><b>◷</b>ตาราง</button></nav>
 <div class="auth" id="auth"><div class="authbox"><div class="brand"><div class="logo">O</div><div><b>ONANA PLAY</b><small>WELCOME TO THE CLUB</small></div></div><h2 id="authTitle">เข้าสู่สนาม</h2><p>สมัครและเข้าสู่ระบบด้วย Username และ Password ไม่ต้องใช้อีเมล</p><div class="tabs"><button class="btn tab active" id="loginTab">เข้าสู่ระบบ</button><button class="btn tab" id="signupTab">สมัครสมาชิก</button></div><div class="field"><label>Username</label><input id="username" type="text" maxlength="24" autocomplete="username" placeholder="ภาษาอังกฤษ a-z, ตัวเลข และ _"></div><div class="field"><label>รหัสผ่าน</label><input id="password" type="password" autocomplete="current-password" placeholder="อย่างน้อย 8 ตัวอักษร"></div><div class="field hidden" id="displayWrap"><label>ชื่อที่แสดง</label><input id="display" maxlength="20" placeholder="ชื่อผู้เล่น"></div><button class="btn primary" id="authSubmit" style="width:100%">เข้าสู่ระบบ →</button><div class="notice" id="authNotice"></div><p class="hint">บัญชีผู้ใช้จัดเก็บบนฐานข้อมูลกลาง รหัสผ่านดูแลโดย Supabase Auth และไม่เปิดเผยเป็นข้อความธรรมดา</p></div></div>
 <script>
+// Keep the login/sign-up tabs usable even if the main app script or Supabase CDN fails.
+(()=>{const $=id=>document.getElementById(id);function switchAuth(mode){const signup=mode==='signup';$('loginTab')?.classList.toggle('active',!signup);$('signupTab')?.classList.toggle('active',signup);$('displayWrap')?.classList.toggle('hidden',!signup);const title=$('authTitle'),submit=$('authSubmit'),password=$('password');if(title)title.textContent=signup?'สมัครสมาชิก ONANA PLAY':'เข้าสู่สนาม';if(submit)submit.textContent=signup?'สร้างบัญชี →':'เข้าสู่ระบบ →';if(password)password.autocomplete=signup?'new-password':'current-password';const notice=$('authNotice');if(notice)notice.style.display='none'}document.addEventListener('DOMContentLoaded',()=>{$('loginTab')?.addEventListener('click',()=>switchAuth('login'));$('signupTab')?.addEventListener('click',()=>switchAuth('signup'))})})();
+</script><script>
 const URL='https://gzgdopthcrygryjygfia.supabase.co',KEY='sb_publishable_dP-H1B_hk_xmH8hwJ5wHsQ_DTYgDb6Q',db=window.supabase?.createClient(URL,KEY)||null;let user=null,venues=[],pitches=[],mode='login';const $=x=>document.getElementById(x);const escapeHTML=s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));const today=()=>{let d=new Date();return new Date(d-d.getTimezoneOffset()*60000).toISOString().slice(0,10)};function msg(id,s,err=false){$(id).textContent=s;$(id).className='notice'+(err?' err':'');$(id).style.display='block'}function hide(id){$(id).style.display='none'}function clock(){ $('clock').textContent=new Intl.DateTimeFormat('th-TH',{timeZone:'Asia/Bangkok',hour:'2-digit',minute:'2-digit'}).format(new Date())+' BANGKOK'}clock();setInterval(clock,15000);
 const USER_EMAIL_DOMAIN='users.onanaplay.invalid';
 function normalizeUsername(value){return String(value||'').trim().toLowerCase()}
@@ -25,7 +28,7 @@ $('loginTab').onclick=()=>authMode('login');$('signupTab').onclick=()=>authMode(
 $('authSubmit').onclick=async()=>{
  const username=normalizeUsername($('username').value),password=$('password').value;
  if(!validUsername(username))return msg('authNotice','Username ต้องมี 3–24 ตัว ใช้ a-z, 0-9 และ _ เท่านั้น',true);
- if(!password||password.length<8)return msg('authNotice','รหัสผ่านต้องมีอย่างน้อย 8 ตัวอักษร',true);
+ if(!password)return msg('authNotice','กรุณากรอกรหัสผ่าน',true);if(mode==='signup'&&password.length<8)return msg('authNotice','รหัสผ่านสำหรับบัญชีใหม่ต้องมีอย่างน้อย 8 ตัวอักษร',true);
  const displayName=$('display').value.trim()||username;
  const button=$('authSubmit');button.disabled=true;hide('authNotice');
  try{
@@ -91,5 +94,7 @@ async function session(s){user=s?.user||null;$('auth').classList.toggle('hidden'
 
 db.channel('onana-live-updates').on('postgres_changes',{event:'*',schema:'public',table:'bookings'},()=>{if(user){loadMine();loadSchedule();loadAdmin()}}).on('postgres_changes',{event:'*',schema:'public',table:'notifications',filter:user?'user_id=eq.'+user.id:undefined},()=>{if(user)loadNotifications()}).subscribe();
 </script></body></html>
+
+
 
 
