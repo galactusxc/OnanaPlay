@@ -1,858 +1,181 @@
 <!doctype html>
 <html lang="th">
 <head>
-  <meta charset="utf-8">
-  <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
-  <meta name="theme-color" content="#07110f">
-  <title>ONANA PLAY</title>
-  <link rel="preconnect" href="https://fonts.googleapis.com">
-  <link href="https://fonts.googleapis.com/css2?family=IBM+Plex+Sans+Thai:wght@300;400;500;600;700&family=Manrope:wght@400;600;700;800&display=swap" rel="stylesheet">
-  <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
-  <style>
-    :root{--bg:#07110f;--p:#0e1c17;--p2:#13271e;--line:#284437;--muted:#91a89d;--txt:#eff8f1;--lime:#b8f36b;--red:#ff8585}
-    *{box-sizing:border-box}
-    body{margin:0;background:radial-gradient(ellipse at 80% 0,#1d4931 0,transparent 35%),var(--bg);color:var(--txt);font-family:'IBM Plex Sans Thai',sans-serif}
-    .wrap{max-width:1150px;margin:auto;padding:18px 20px 100px}
-    .top{display:flex;align-items:center;justify-content:space-between;padding:10px 0 25px}
-    .brand{display:flex;align-items:center;gap:11px}
-    .logo{width:44px;height:44px;border-radius:15px;background:linear-gradient(140deg,#d9ff9c,#65bb46);display:grid;place-items:center;color:#0a190e;font:800 24px Manrope}
-    .brand b{font:800 18px Manrope;letter-spacing:.08em}
-    .brand small{display:block;color:var(--muted);font-size:10px;letter-spacing:.14em}
-    .right{display:flex;align-items:center;gap:12px;color:var(--muted);font-size:12px}
-    .btn{padding:11px 16px;border:1px solid var(--line);border-radius:12px;background:#14271e;color:var(--txt);font:600 13px inherit;cursor:pointer;transition:.15s}
-    .btn:hover:not(:disabled){border-color:var(--lime)}
-    .btn:disabled{opacity:.45;cursor:not-allowed}
-    .btn.primary{background:var(--lime);color:#0b190d;border-color:var(--lime)}
-    .hero{display:grid;grid-template-columns:1.2fr .8fr;gap:16px;margin-bottom:16px}
-    .hero>div,.panel{background:linear-gradient(145deg,#14271e,#0b1712);border:1px solid var(--line);border-radius:20px;padding:24px}
-    .eyebrow{font:700 11px Manrope;letter-spacing:.18em;color:var(--lime)}
-    h1{font:800 clamp(30px,5vw,49px)/1.05 Manrope;letter-spacing:-.04em;margin:14px 0 10px}
-    p{color:var(--muted);font-size:13px}
-    .hero .side{display:flex;flex-direction:column;justify-content:space-between}
-    .big{font:800 40px Manrope;color:var(--lime)}
-    .stats{display:grid;grid-template-columns:repeat(3,1fr);gap:10px;margin-bottom:16px}
-    .stats div{background:#0d1c15;border:1px solid var(--line);border-radius:14px;padding:13px}
-    .stats b{display:block;color:var(--lime);font:800 20px Manrope}
-    .stats small{color:var(--muted);font-size:10px}
-    .cols{display:grid;grid-template-columns:1.05fr .95fr;gap:16px}
-    .panel{margin-bottom:16px;padding:20px}
-    .head{display:flex;justify-content:space-between;align-items:center;margin-bottom:16px}
-    .head h2{font:700 17px Manrope;margin:0}
-    .head small,.hint{font-size:11px;color:var(--muted)}
-    .field{display:flex;flex-direction:column;gap:6px;margin-bottom:12px}
-    .field label{font-size:12px;color:#c1d1c6}
-    .field input,.field select,.field textarea{width:100%;padding:12px;border:1px solid var(--line);border-radius:10px;background:#07130e;color:var(--txt);min-height:44px;font-family:inherit}
-    .field input:focus,.field select:focus{outline:none;border-color:var(--lime)}
-    .two{display:grid;grid-template-columns:1fr 1fr;gap:10px}
-    .price{display:flex;justify-content:space-between;align-items:center;padding:14px;border:1px solid #47613a;background:#172b1d;border-radius:12px;margin:12px 0}
-    .price b{font:800 23px Manrope;color:var(--lime)}
-    .notice{display:none;padding:10px 12px;border-radius:10px;background:#1a3021;color:#c8f1b4;font-size:12px;margin-top:12px;line-height:1.45}
-    .notice.err{background:#3a2021;color:#ffb2b2}
-    .list{display:grid;gap:9px}
-    .item{display:flex;justify-content:space-between;gap:12px;align-items:center;background:#09150f;border:1px solid var(--line);border-radius:12px;padding:12px}
-    .item b{font-size:13px}
-    .item small{display:block;color:var(--muted);font-size:11px}
-    .status{font-size:10px;padding:5px 8px;border-radius:99px;background:#29351f;color:var(--lime);white-space:nowrap}
-    .status.pending{background:#3b2c1b;color:#f4c17f}
-    .empty{padding:22px;text-align:center;color:var(--muted);border:1px dashed var(--line);border-radius:12px;font-size:12px}
-    .auth{position:fixed;inset:0;background:#020806dc;backdrop-filter:blur(13px);display:grid;place-items:center;padding:16px;z-index:50}
-    .authbox{width:min(420px,100%);padding:24px;background:#0d1c15;border:1px solid #3b5946;border-radius:22px;box-shadow:0 20px 50px rgba(0,0,0,.6)}
-    .tabs{display:flex;gap:8px;margin:15px 0}
-    .tabs button{flex:1}
-    .tab.active{border-color:var(--lime);color:var(--lime);background:#172e22}
-    .hidden{display:none!important}
-    .bottom{display:none}
-    .foot{text-align:center;color:#5e7868;font-size:10px;padding:10px}
-    @media(max-width:780px){
-      .wrap{padding:12px 12px 95px}
-      .hero,.cols{grid-template-columns:1fr}
-      .hero>div{padding:20px}
-      .top{padding-bottom:17px}
-      .right #clock{display:none}
-      .panel{padding:16px}
-      .bottom{display:flex;position:fixed;bottom:0;left:0;right:0;justify-content:space-around;padding:10px 8px calc(10px + env(safe-area-inset-bottom));background:#09140ff2;border-top:1px solid var(--line);z-index:3}
-      .bottom button{border:0;background:none;color:var(--muted);font-size:11px}
-      .bottom b{display:block;color:var(--lime);font-size:18px}
-      .two{grid-template-columns:1fr 1fr}
-    }
-  </style>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta name="theme-color" content="#07130f"><title>OnanaPLAY — โอนาน่าพาเตะบอล</title>
+<meta name="description" content="OnanaPLAY จองสนาม สร้างทีม หาเพื่อน และแชตฟุตบอลแบบเรียลไทม์">
+<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+<link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=IBM+Plex+Sans+Thai:wght@400;500;600;700&family=Inter:wght@400;500;600;700;800;900&display=swap" rel="stylesheet">
+<style>
+:root{--bg:#07130f;--panel:#101e18;--panel2:#15271f;--line:#294237;--text:#f1f7f2;--muted:#8da398;--green:#00d58a;--lime:#b8ff5a;--gold:#c69a3a;--red:#f05c63;--blue:#68b9ff;--shadow:0 24px 80px #0008}
+*{box-sizing:border-box}body{margin:0;background:radial-gradient(ellipse at 50% -25%,#18392a 0,transparent 50%),var(--bg);color:var(--text);font:14px 'IBM Plex Sans Thai',sans-serif;min-height:100vh}button,input,textarea,select{font:inherit}button{cursor:pointer}button:disabled{opacity:.45;cursor:not-allowed}.hidden{display:none!important}.top{height:76px;position:sticky;top:0;z-index:20;display:flex;align-items:center;justify-content:space-between;padding:0 max(18px,calc((100vw - 1320px)/2));background:#08140ff0;border-bottom:1px solid #ffffff12;backdrop-filter:blur(18px)}.brand{display:flex;align-items:center;gap:10px;color:inherit;text-decoration:none}.mark{width:40px;height:40px;background:linear-gradient(135deg,#caff7a,#78d64a);color:#102014;border-radius:13px;display:grid;place-items:center;font:900 23px Inter;transform:skew(-7deg)}.brand b{font:900 20px Inter;letter-spacing:-.8px}.brand b span{color:var(--lime)}.brand small{display:block;color:var(--muted);font-size:10px;margin-top:1px}.topright{display:flex;gap:9px;align-items:center}.topbtn{height:44px;padding:0 13px;border:1px solid var(--line);border-radius:15px;background:#122119;color:#d7e5dc;font-weight:600;display:flex;align-items:center;gap:8px;position:relative}.topbtn .sym{font-size:18px}.topbtn.active{border-color:#b58a36;color:#e4c478;background:#282314}.topbtn.chat{border-color:#14744f;color:#00dc92}.count{position:absolute;right:-5px;top:-7px;background:#ed4851;color:white;border-radius:30px;min-width:20px;height:20px;padding:0 5px;font:700 11px Inter;display:grid;place-items:center}.userpic{width:43px;height:43px;border-radius:50%;border:2px solid var(--green);background:#254334;display:grid;place-items:center;font-weight:800;color:var(--lime);overflow:hidden}.wrap{max-width:1320px;margin:auto;padding:28px 22px 105px}.view{display:none}.view.on{display:block}.heading{display:flex;justify-content:space-between;align-items:end;gap:15px;margin-bottom:20px}.kicker{font:700 10px Inter;letter-spacing:2px;color:var(--lime)}h1{font-size:30px;line-height:1.2;margin:6px 0}.sub{color:var(--muted);margin:0}.card{background:linear-gradient(145deg,#12231b,#0d1b15);border:1px solid var(--line);border-radius:23px;padding:21px;box-shadow:0 8px 25px #0002}.grid2{display:grid;grid-template-columns:1fr 1fr;gap:16px}.grid3{display:grid;grid-template-columns:repeat(3,1fr);gap:12px}.btn{border:0;border-radius:12px;padding:11px 16px;background:linear-gradient(120deg,#00d98c,#00b879);color:#052117;font-weight:800}.btn.secondary{background:#1c3027;border:1px solid var(--line);color:#e5f0e8}.btn.danger{background:#e84d59;color:white}.btn.gold{background:#312917;color:#f1d18a;border:1px solid #866a2e}.btn.small{padding:8px 12px;font-size:12px}.input{width:100%;padding:13px 14px;border-radius:13px;border:1px solid #355246;background:#091710;color:var(--text);outline:none}.input:focus{border-color:var(--green);box-shadow:0 0 0 3px #00d58a18}.label{display:block;color:#adbbb2;font-size:12px;margin:0 0 6px}.field{margin:12px 0}.muted{color:var(--muted)}.row{display:flex;align-items:center;gap:11px}.between{display:flex;align-items:center;justify-content:space-between;gap:10px}.avatar{width:46px;height:46px;border-radius:50%;border:2px solid var(--green);background:linear-gradient(135deg,#344d3d,#1c3026);display:grid;place-items:center;color:#d7ffb3;font-weight:800;flex:none;overflow:hidden}.avatar img{width:100%;height:100%;object-fit:cover}.online{width:9px;height:9px;border-radius:50%;background:#00d88c;border:1px solid #092016;display:inline-block}.section-title{font-size:17px;margin:0 0 14px}.list{display:flex;flex-direction:column;gap:9px}.item{display:flex;align-items:center;justify-content:space-between;gap:12px;padding:12px;border:1px solid #2c4338;border-radius:15px;background:#12231b}.item-main{display:flex;align-items:center;gap:11px;min-width:0}.item-main b{display:block;font-size:14px}.item-main small{display:block;color:var(--muted);font-size:11px;margin-top:3px}.item-actions{display:flex;gap:6px;flex-wrap:wrap;justify-content:flex-end}.tag{font-size:10px;padding:5px 9px;border-radius:20px;background:#00d58a19;color:var(--green);white-space:nowrap}.searchbar{position:relative;margin:13px 0 18px}.searchbar .input{height:57px;padding-left:48px;font-size:17px}.searchbar span{position:absolute;left:17px;top:14px;font-size:22px}.empty{border:1px dashed #3a5547;border-radius:15px;padding:24px;text-align:center;color:var(--muted);line-height:1.8}.friendstrip{display:flex;gap:18px;overflow:auto;padding:4px 2px 13px}.friend{min-width:66px;text-align:center}.friend .avatar{width:58px;height:58px;margin:auto auto 6px}.friend small{color:var(--muted)}.invite{border-color:#806324;background:linear-gradient(130deg,#211e12,#102019)}.invite h3{margin:0 0 8px;font-size:16px}.invite p{margin:0 0 12px;line-height:1.7}.tabs{display:flex;gap:8px;border-bottom:1px solid var(--line);margin-bottom:15px}.tab{background:none;border:0;color:var(--muted);padding:10px 13px;border-bottom:2px solid transparent}.tab.on{color:var(--green);border-color:var(--green)}.chat-layout{display:grid;grid-template-columns:340px 1fr;gap:14px;min-height:620px}.chat-sidebar{padding:0;overflow:hidden}.chat-sidebar-head{padding:18px;border-bottom:1px solid var(--line)}.chat-sidebar-head h2{margin:0 0 12px}.chat-list{max-height:520px;overflow:auto;padding:8px}.chat-row{width:100%;text-align:left;border:0;background:transparent;color:inherit;display:flex;gap:10px;align-items:center;padding:12px;border-radius:13px}.chat-row:hover,.chat-row.selected{background:#1b3025}.chat-row .last{font-size:11px;color:var(--muted);white-space:nowrap;overflow:hidden;text-overflow:ellipsis;max-width:200px}.chat-room{padding:0;display:flex;flex-direction:column;min-height:620px;overflow:hidden}.room-head{padding:15px 18px;border-bottom:1px solid var(--line);display:flex;justify-content:space-between;align-items:center}.messages{flex:1;overflow:auto;padding:18px;display:flex;flex-direction:column;gap:11px;max-height:480px}.msg{max-width:min(76%,520px);align-self:flex-start}.msg.mine{align-self:flex-end}.bubble{padding:10px 13px;border-radius:16px 16px 16px 4px;background:#20372b;line-height:1.55;overflow-wrap:anywhere}.mine .bubble{background:linear-gradient(120deg,#007c55,#009e6d);border-radius:16px 16px 4px 16px;color:#effff6}.msg small{display:block;color:#839b8d;font-size:10px;margin:4px 4px 0}.mine small{text-align:right}.composer{padding:13px;border-top:1px solid var(--line);display:flex;gap:8px}.composer input{flex:1;min-width:0}.auth-shell{max-width:480px;margin:7vh auto}.auth-shell .card{padding:27px}.statusline{font-size:11px;color:var(--muted)}.noticebox{padding:13px;border:1px solid #3b5948;border-radius:13px;background:#102219;margin-bottom:10px}.noticebox b{display:block}.noticebox small{color:var(--muted)}.bottom{display:none}.modalbg{position:fixed;inset:0;background:#000a;z-index:50;display:none;align-items:center;justify-content:center;padding:16px;backdrop-filter:blur(6px)}.modalbg.open{display:flex}.modal{width:min(550px,100%);max-height:90vh;overflow:auto;background:#102019;border:1px solid #3c5a48;border-radius:22px;padding:22px;box-shadow:var(--shadow)}.modalhead{display:flex;justify-content:space-between;align-items:center;margin-bottom:12px}.modalhead h2{margin:0}.close{background:#20382b;color:white;border:0;border-radius:10px;width:34px;height:34px}.toast{position:fixed;z-index:90;bottom:95px;left:50%;transform:translate(-50%,15px);opacity:0;transition:.2s;background:#c9ff8a;color:#10200f;padding:11px 17px;border-radius:12px;font-weight:700;pointer-events:none;box-shadow:var(--shadow)}.toast.show{opacity:1;transform:translate(-50%,0)}.adminbar{font-size:11px;color:#f0d38a;border:1px solid #765c29;padding:9px 12px;border-radius:12px;margin-bottom:14px}.typing{font-size:11px;color:var(--muted);padding:0 18px 8px}
+@media(max-width:760px){.top{height:66px;padding:0 12px}.brand b{font-size:17px}.mark{width:36px;height:36px}.topbtn{height:40px;padding:0 9px;font-size:11px;gap:5px}.topbtn .sym{font-size:16px}.topright{gap:5px}.topbtn.admin{display:none}.topbtn span.txt{display:none}.userpic{width:38px;height:38px}.wrap{padding:20px 13px 105px}.heading{align-items:flex-start;flex-direction:column}h1{font-size:25px}.grid2,.grid3{grid-template-columns:1fr}.chat-layout{grid-template-columns:1fr;min-height:0}.chat-sidebar{max-height:255px}.chat-list{max-height:160px}.chat-room{min-height:490px}.messages{max-height:350px}.bottom{display:flex;position:fixed;z-index:25;bottom:0;left:0;right:0;justify-content:space-around;padding:9px 5px max(9px,env(safe-area-inset-bottom));background:#07140ff5;border-top:1px solid var(--line);backdrop-filter:blur(16px)}.bottom button{border:0;background:none;color:var(--muted);display:flex;flex-direction:column;align-items:center;gap:3px;font-size:10px;min-width:55px}.bottom button strong{font-size:20px;font-weight:500;line-height:1.1}.bottom button.on{color:var(--green)}.item{align-items:flex-start}.item-actions{max-width:115px}.auth-shell{margin:4vh auto}.auth-shell .card{padding:20px}.msg{max-width:88%}}
+</style>
 </head>
 <body>
-
+<header class="top">
+ <a class="brand" href="#" onclick="showView('home');return false"><div class="mark">O</div><div><b>onana<span>PLAY</span></b><small>โอนาน่าพาเตะบอล</small></div></a>
+ <div class="topright">
+  <button class="topbtn admin" onclick="showView('admin')"><span class="sym">⚙️</span> ADMIN</button>
+  <button class="topbtn active" id="myBookTop" onclick="showView('mybook')"><span class="sym">🛡️</span><span class="txt">my Book</span><i class="count hidden" id="bookCount">0</i></button>
+  <button class="topbtn chat" onclick="showView('chat')"><span class="sym">💬</span><span class="txt">แชต</span></button>
+  <button class="topbtn" onclick="showView('notifications')"><span class="sym">🔔</span><span class="txt">แจ้งเตือน</span><i class="count hidden" id="noticeCount">0</i></button>
+  <button class="userpic" id="userBadge" onclick="showView('profile')">O</button>
+ </div>
+</header>
 <main class="wrap">
-  <header class="top">
-    <div class="brand">
-      <div class="logo">O</div>
-      <div><b>ONANA PLAY</b><small>FOOTBALL · COMMUNITY · BOOKINGS</small></div>
-    </div>
-    <div class="right">
-      <span id="clock">--:-- BANGKOK</span>
-      <span id="who">Guest</span>
-      <button class="btn" id="openAuthBtn">เข้าสู่ระบบ</button>
-      <button class="btn" id="logout" hidden>ออกจากระบบ</button>
-    </div>
-  </header>
+<section id="auth" class="view">
+ <div class="auth-shell"><div class="card">
+  <div class="kicker">WELCOME TO THE COMMUNITY</div><h1>เข้าสู่ OnanaPLAY</h1><p class="sub">บัญชีเดียวสำหรับจองสนาม สร้างทีม และแชตกับเพื่อนแบบเรียลไทม์</p>
+  <div id="authMessage" class="noticebox hidden"></div>
+  <div class="field"><label class="label">อีเมล</label><input class="input" id="authEmail" type="email" placeholder="you@example.com" autocomplete="email"></div>
+  <div class="field"><label class="label">รหัสผ่าน</label><input class="input" id="authPassword" type="password" placeholder="อย่างน้อย 8 ตัวอักษร" autocomplete="current-password"></div>
+  <div class="field"><label class="label">ชื่อที่ใช้ใน OnanaPLAY (สำหรับสมัครใหม่)</label><input class="input" id="authName" placeholder="ชื่อเล่น / ชื่อนักฟุตบอล"></div>
+  <div class="grid2"><button class="btn" onclick="signIn()">เข้าสู่ระบบ</button><button class="btn secondary" onclick="signUp()">สร้างบัญชี</button></div>
+  <p class="statusline" style="margin-top:14px">ระบบใช้ Supabase Authentication · ข้อมูลบัญชีถูกจัดเก็บในโปรเจกต์ของคุณ</p>
+ </div></div>
+</section>
 
-  <section class="hero">
-    <div>
-      <div class="eyebrow">THE PITCH IS YOURS</div>
-      <h1>MAKE EVERY<br>MINUTE COUNT.</h1>
-      <p>จองสนาม จัดทีม และกลับมาสนุกกับฟุตบอล ทุกอย่างอยู่ในที่เดียว</p>
-      <button class="btn primary" onclick="document.querySelector('#book').scrollIntoView({behavior:'smooth'})">จองสนามตอนนี้ ↗</button>
-    </div>
-    <div class="side">
-      <div><small class="eyebrow">SATIT CMU · CHIANG MAI</small><div class="big">PLAY<br>TOGETHER.</div></div>
-      <small class="hint">WED · FRI · SAT · SUN / 19:00–21:50</small>
-    </div>
-  </section>
-
-  <div class="stats">
-    <div><b>07</b><small>PLAYERS / TEAM</small></div>
-    <div><b>04</b><small>BOOKING DAYS</small></div>
-    <div><b>01 MO</b><small>BOOKING WINDOW</small></div>
+<section id="home" class="view">
+ <div class="heading"><div><div class="kicker">YOUR FOOTBALL COMMUNITY</div><h1>สนามของคุณ เพื่อนของคุณ เกมของคุณ</h1><p class="sub">จองสนาม สร้างตี้ และนัดเพื่อนมาเล่นฟุตบอลในที่เดียว</p></div><button class="btn" onclick="showView('booking')">＋ จองสนาม</button></div>
+ <div class="grid2">
+  <div class="card" style="background:radial-gradient(ellipse at 85% 5%,#315637,transparent 55%),linear-gradient(120deg,#14271d,#0c1913)">
+   <div class="kicker">MAKE YOUR NEXT MATCH</div><h1 style="font-size:34px">ชวนเพื่อนให้ครบทีม<br><span style="color:var(--lime)">แล้วไปลงสนาม</span></h1><p class="sub">สร้างกลุ่มแชต จัดตี้ และส่งคำเชิญถึงเพื่อน ๆ</p><button class="btn" onclick="openCreateTeam()">สร้างทีม / สร้างตี้ ↗</button>
   </div>
+  <div class="card"><div class="kicker">LIVE COMMUNITY</div><h2 class="section-title" style="font-size:21px;margin-top:9px">เพื่อนพร้อมเล่น</h2><p class="sub">ค้นหานักฟุตบอลจากชื่อหรือ Username แล้วเริ่มบทสนทนาได้ทันที</p><button class="btn secondary" onclick="showView('friends')">ค้นหาเพื่อน →</button><p class="statusline" id="connectionStatus" style="margin-top:18px">กำลังตรวจสอบการเชื่อมต่อ...</p></div>
+ </div>
+ <div class="grid3" style="margin-top:15px">
+  <button class="card" style="text-align:left;color:inherit" onclick="showView('mybook')"><div class="kicker">MY BOOK</div><h2>🛡️ การจองและตี้</h2><small class="muted">ทีมที่เข้าร่วม คำเชิญ และรายการจอง</small></button>
+  <button class="card" style="text-align:left;color:inherit" onclick="showView('chat')"><div class="kicker">MESSENGER</div><h2>💬 แชตแบบเรียลไทม์</h2><small class="muted">แชตส่วนตัวและห้องสนทนากลุ่ม</small></button>
+  <button class="card" style="text-align:left;color:inherit" onclick="showView('teams')"><div class="kicker">YOUR SQUAD</div><h2>⚽ ทีมของฉัน</h2><small class="muted">สมาชิก บทบาท และคำเชิญเข้าทีม</small></button>
+ </div>
+</section>
 
-  <div class="cols">
-    <section class="panel" id="book">
-      <div class="head"><h2>จองสนามฟุตบอล</h2><small>BOOK A PITCH · 01</small></div>
-      <div class="field"><label>สนาม / VENUE</label><select id="venue"><option value="">กำลังโหลดสนาม…</option></select></div>
-      <div class="field"><label>สนามย่อย / PITCH</label><select id="pitch"><option value="">เลือกสนาม</option></select></div>
-      <div class="field"><label>ชื่อทีม</label><input id="team" maxlength="60" placeholder="เช่น ONANA UNITED"></div>
-      <div class="two">
-        <div class="field"><label>วันที่</label><input id="date" type="date"></div>
-        <div class="field"><label>จำนวนทีม</label><select id="count"><option>1</option><option>2</option><option>3</option><option>4</option><option>5</option></select></div>
-      </div>
-      <div class="two">
-        <div class="field"><label>เวลาเริ่ม</label><select id="start"><option>19:00</option><option>19:30</option><option>20:00</option></select></div>
-        <div class="field"><label>เวลาสิ้นสุด</label><select id="end"><option>21:50</option><option>21:30</option><option>22:00</option></select></div>
-      </div>
-      <div class="field"><label>วิธีชำระเงิน</label><select id="payment"><option value="pay_later">จองก่อน ชำระภายหลัง</option><option value="qr">QR / โอนเงิน (รอตรวจสอบ)</option><option value="cash">เงินสด</option><option value="transfer">โอนเงิน</option></select></div>
-      <div class="field"><label>หมายเหตุ</label><input id="notes" maxlength="300" placeholder="รายละเอียดเพิ่มเติม (ไม่บังคับ)"></div>
-      <div class="price"><div><b>ค่าจองโดยประมาณ</b><small class="hint" id="priceNote">เลือกวันที่</small></div><b id="price">฿—</b></div>
-      <button class="btn primary" id="submit" style="width:100%">ส่งคำขอจองสนาม →</button>
-      <div class="notice" id="bookNotice"></div>
-      <p class="hint">ระบบตรวจสอบวันและจำนวนทีมบนฐานข้อมูลก่อนบันทึก คำขอใหม่จะรอ Admin อนุมัติ</p>
-    </section>
+<section id="friends" class="view">
+ <div class="heading"><div><div class="kicker">T2 CHAT & FRIENDS</div><h1>เพื่อนและนักเตะ</h1><p class="sub">ค้นหาผู้เล่น ส่งคำขอเป็นเพื่อน แล้วเริ่มแชตได้เลย</p></div><span class="tag" id="onlineCount">ชุมชน OnanaPLAY</span></div>
+ <div class="card">
+  <div class="searchbar"><span>🔎</span><input class="input" id="friendSearch" placeholder="ค้นหาชื่อเพื่อนหรือ Username..." oninput="searchPeople()"></div>
+  <div id="searchResults" class="list"><div class="empty">พิมพ์ชื่อหรือ Username เพื่อค้นหาผู้เล่น</div></div>
+  <hr style="border:0;border-top:1px solid var(--line);margin:20px 0">
+  <h2 class="section-title">เพื่อนของฉัน</h2><div id="friendList" class="list"><div class="empty">กำลังโหลดรายชื่อเพื่อน...</div></div>
+  <div style="margin-top:20px"><h2 class="section-title">คำขอเป็นเพื่อน</h2><div id="friendRequests" class="list"><div class="empty">ไม่มีคำขอใหม่</div></div></div>
+ </div>
+</section>
 
-    <div>
-      <section class="panel"><div class="head"><h2>การจองของฉัน</h2><small>MY BOOKINGS</small></div><div id="mine" class="list"><div class="empty">เข้าสู่ระบบเพื่อดูรายการจอง</div></div></section>
-      <section class="panel"><div class="head"><h2>ตารางสนาม</h2><small>LIVE DATA</small></div><div class="field"><label>วันที่ต้องการดู</label><input id="scheduleDate" type="date"></div><div id="schedule" class="list"><div class="empty">เลือกวันที่เพื่อดูตาราง</div></div></section>
-    </div>
-  </div>
+<section id="teams" class="view">
+ <div class="heading"><div><div class="kicker">SQUAD MANAGEMENT</div><h1>ทีมและตี้ฟุตบอล</h1><p class="sub">สร้างทีมส่วนตัว เชิญเพื่อน และเปิดห้องแชตกลุ่มให้สมาชิก</p></div><button class="btn" onclick="openCreateTeam()">＋ สร้างทีม</button></div>
+ <div class="card"><h2 class="section-title">ทีมที่คุณเป็นสมาชิก</h2><div id="teamList" class="list"><div class="empty">ยังไม่มีทีม</div></div></div>
+</section>
 
-  <section class="cols" style="margin-top:16px">
-    <section class="panel" id="community">
-      <div class="head"><h2>โปรไฟล์นักเตะ</h2><small>PLAYER IDENTITY</small></div>
-      <div class="field"><label>ชื่อที่แสดง</label><input id="profileName" maxlength="20" placeholder="ชื่อผู้เล่น"></div>
-      <div class="field"><label>Username</label><input id="profileUsername" maxlength="24" placeholder="username" readonly><small class="hint">Username เป็นชื่อบัญชี ใช้เข้าสู่ระบบและไม่สามารถเปลี่ยนจากหน้าโปรไฟล์ได้</small></div>
-      <div class="two">
-        <div class="field"><label>ตำแหน่ง</label><select id="profilePosition"><option value="">ไม่ระบุ</option><option>GK</option><option>DF</option><option>MF</option><option>FW</option></select></div>
-        <div class="field"><label>ข้อความแนะนำตัว</label><input id="profileBio" maxlength="160" placeholder="แนะนำตัวสั้น ๆ"></div>
-      </div>
-      <button class="btn primary" id="saveProfile">บันทึกโปรไฟล์</button>
-      <div class="notice" id="profileNotice"></div>
-      <div class="stats" style="margin-top:14px">
-        <div><b id="profileLevel">1</b><small>LEVEL</small></div>
-        <div><b id="profileExp">0</b><small>EXP</small></div>
-        <div><b id="profilePoints">0</b><small>แผล่บ</small></div>
-      </div>
-    </section>
+<section id="mybook" class="view">
+ <div class="heading"><div><div class="kicker">MY BOOK · YOUR MATCHES</div><h1>My Book</h1><p class="sub">รายการจองสนาม ทีมที่เข้าร่วม และคำเชิญที่รอตอบรับจะแสดงที่นี่</p></div><button class="btn secondary" onclick="refreshAll()">↻ รีเฟรช</button></div>
+ <div class="tabs"><button class="tab on" onclick="myBookTab(this,'invites')">คำเชิญ <span id="inviteTabCount"></span></button><button class="tab" onclick="myBookTab(this,'teams')">ทีมของฉัน</button><button class="tab" onclick="myBookTab(this,'bookings')">รายการจอง</button></div>
+ <div id="myBookContent" class="list"></div>
+</section>
 
-    <section class="panel" id="teamsPanel">
-      <div class="head"><h2>ทีมของฉัน</h2><small>TEAM MANAGEMENT</small></div>
-      <div class="field"><label>ชื่อทีมใหม่</label><input id="newTeamName" maxlength="40" placeholder="เช่น ONANA UNITED"></div>
-      <div class="field"><label>คำอธิบายทีม</label><input id="newTeamDescription" maxlength="160" placeholder="รายละเอียดทีม (ไม่บังคับ)"></div>
-      <button class="btn primary" id="createTeam">สร้างทีม</button>
-      <div class="notice" id="teamNotice"></div>
-      <div id="teamList" class="list" style="margin-top:12px"><div class="empty">เข้าสู่ระบบเพื่อจัดการทีม</div></div>
-    </section>
-  </section>
+<section id="chat" class="view">
+ <div class="heading"><div><div class="kicker">T2 CHAT & FRIENDS</div><h1>แชตและเพื่อน</h1><p class="sub">ส่งข้อความถึงกันแบบเรียลไทม์ ทั้งแชตส่วนตัวและกลุ่ม</p></div><button class="btn secondary" onclick="showView('friends')">＋ เริ่มแชตใหม่</button></div>
+ <div class="chat-layout">
+  <aside class="card chat-sidebar"><div class="chat-sidebar-head"><h2 class="section-title">ข้อความ</h2><input class="input" id="conversationSearch" placeholder="ค้นหาแชต..." oninput="filterConversations()"></div><div class="chat-list" id="conversationList"><div class="empty">ยังไม่มีบทสนทนา</div></div></aside>
+  <section class="card chat-room"><div class="room-head"><div class="row"><div class="avatar" id="roomAvatar">💬</div><div><b id="roomTitle">เลือกบทสนทนา</b><div class="statusline" id="roomSub">ข้อความจะปรากฏที่นี่</div></div></div><button class="btn secondary small" onclick="showView('teams')">จัดการทีม</button></div><div class="messages" id="messages"><div class="empty">เลือกเพื่อนหรือกลุ่มทางด้านซ้ายเพื่อเริ่มสนทนา</div></div><div class="typing hidden" id="typingStatus"></div><form class="composer" onsubmit="sendMessage(event)"><input class="input" id="messageInput" placeholder="เขียนข้อความ..." autocomplete="off" disabled><button class="btn" id="sendButton" disabled>ส่ง ➤</button></form></section>
+ </div>
+</section>
 
-  <section class="cols">
-    <section class="panel" id="quickMatch">
-      <div class="head"><h2>Quick Match · เตะด่วน</h2><small>FIND YOUR GAME</small></div>
-      <div class="field"><label>หัวข้อแมตช์</label><input id="quickTitle" maxlength="80" placeholder="หาเพื่อนเตะคืนนี้"></div>
-      <div class="two">
-        <div class="field"><label>วันที่</label><input id="quickDate" type="date"></div>
-        <div class="field"><label>เวลาเริ่ม</label><input id="quickTime" type="time" value="19:00"></div>
-      </div>
-      <div class="two">
-        <div class="field"><label>จำนวนผู้เล่น</label><select id="quickLimit"><option>7</option><option>10</option><option>14</option><option>22</option></select></div>
-        <div class="field"><label>สถานที่</label><input id="quickVenue" value="สนามฟุตบอลสาธิต มช."></div>
-      </div>
-      <button class="btn primary" id="createQuick">เปิดรับคนร่วมเตะ</button>
-      <div class="notice" id="quickNotice"></div>
-      <div id="quickList" class="list" style="margin-top:12px"><div class="empty">กำลังโหลดแมตช์…</div></div>
-    </section>
+<section id="booking" class="view">
+ <div class="heading"><div><div class="kicker">FIELD RESERVATION</div><h1>จองสนามฟุตบอล</h1><p class="sub">บันทึกรายการจองไว้ใน My Book และเชิญเพื่อนร่วมเล่นได้</p></div></div>
+ <div class="card" style="max-width:760px"><div class="grid2">
+  <div class="field"><label class="label">ชื่อสนาม</label><input class="input" id="venueName" placeholder="เช่น Onana Arena"></div>
+  <div class="field"><label class="label">ชื่อสนามย่อย / คอร์ต</label><input class="input" id="fieldName" placeholder="สนาม 1"></div>
+  <div class="field"><label class="label">วันที่จอง</label><input class="input" id="reserveDate" type="date"></div>
+  <div class="field"><label class="label">เวลาเริ่ม</label><input class="input" id="reserveTime" type="time" value="19:00"></div>
+  <div class="field"><label class="label">ระยะเวลา (นาที)</label><select class="input" id="reserveDuration"><option value="60">1 ชั่วโมง</option><option value="90">1 ชั่วโมง 30 นาที</option><option value="120">2 ชั่วโมง</option></select></div>
+  <div class="field"><label class="label">ราคาทั้งหมด (บาท)</label><input class="input" id="reservePrice" type="number" min="0" value="1200"></div>
+ </div><div class="field"><label class="label">รายละเอียดเพิ่มเติม</label><textarea class="input" id="reserveNotes" rows="2" placeholder="หมายเหตุ / รายละเอียดเกม"></textarea></div><button class="btn" onclick="createBooking()">บันทึกรายการจอง →</button><p class="statusline" style="margin-top:12px">หมายเหตุ: โมดูลนี้บันทึกคำขอจองในบัญชีผู้ใช้ ยังไม่ใช่ระบบตรวจสอบตารางว่างหรือชำระเงินของสนาม</p></div>
+</section>
 
-    <section class="panel" id="friendsPanel">
-      <div class="head"><h2>ค้นหาผู้เล่น / เพื่อน</h2><small>PLAYER NETWORK</small></div>
-      <div class="field"><label>ค้นหาด้วยชื่อหรือ Username</label><input id="friendSearch" maxlength="40" placeholder="พิมพ์ชื่อผู้เล่น"></div>
-      <div id="friendResults" class="list"><div class="empty">ค้นหาผู้เล่นเพื่อส่งคำขอเป็นเพื่อน</div></div>
-      <div class="head" style="margin-top:18px"><h2>คำขอและเพื่อน</h2></div>
-      <div id="friendList" class="list"><div class="empty">ยังไม่มีรายการ</div></div>
-    </section>
-  </section>
+<section id="notifications" class="view">
+ <div class="heading"><div><div class="kicker">NOTIFICATIONS</div><h1>การแจ้งเตือน</h1><p class="sub">คำเชิญเข้าทีม คำขอเป็นเพื่อน และกิจกรรมของบัญชี</p></div><button class="btn secondary" onclick="refreshAll()">↻ รีเฟรช</button></div>
+ <div class="card"><div id="notificationList" class="list"><div class="empty">ไม่มีการแจ้งเตือน</div></div></div>
+</section>
 
-  <section class="panel" id="notificationsPanel">
-    <div class="head"><h2>การแจ้งเตือน</h2><small>INBOX</small></div>
-    <div id="notificationList" class="list"><div class="empty">เข้าสู่ระบบเพื่อดูการแจ้งเตือน</div></div>
-  </section>
+<section id="profile" class="view">
+ <div class="heading"><div><div class="kicker">PLAYER PROFILE</div><h1>โปรไฟล์ของฉัน</h1><p class="sub">จัดการข้อมูลที่เพื่อนใน OnanaPLAY มองเห็น</p></div></div>
+ <div class="card" style="max-width:650px"><div class="field"><label class="label">ชื่อที่แสดง</label><input class="input" id="profileName"></div><div class="field"><label class="label">Username</label><input class="input" id="profileUsername" placeholder="เช่น tonwing"></div><div class="field"><label class="label">ตำแหน่งที่เล่น</label><select class="input" id="profilePosition"><option value="">เลือกตำแหน่ง</option><option>GK</option><option>DF</option><option>MF</option><option>FW</option><option>ปีก</option></select></div><div class="field"><label class="label">จังหวัด / พื้นที่</label><input class="input" id="profileCity" placeholder="กรุงเทพฯ"></div><div class="field"><label class="label">เกี่ยวกับฉัน</label><textarea class="input" id="profileBio" rows="3"></textarea></div><button class="btn" onclick="saveProfile()">บันทึกโปรไฟล์</button><button class="btn danger" style="float:right" onclick="signOut()">ออกจากระบบ</button></div>
+</section>
 
-  <section class="panel hidden" id="adminPanel" style="margin-top:16px">
-    <div class="head"><h2>ศูนย์ควบคุมผู้ดูแล</h2><small>ADMIN CONTROL CENTER</small></div>
-    <div class="stats">
-      <div><b id="adminPending">—</b><small>รออนุมัติ</small></div>
-      <div><b id="adminApproved">—</b><small>อนุมัติแล้ว</small></div>
-      <div><b id="adminRevenue">—</b><small>ยอดจองที่อนุมัติ</small></div>
-    </div>
-    <div class="field"><label>ค้นหารายการจอง</label><input id="adminSearch" placeholder="ค้นหาชื่อทีม / วันที่"></div>
-    <div id="adminBookings" class="list"><div class="empty">กำลังโหลดข้อมูลผู้ดูแล…</div></div>
-  </section>
-
-  <div class="foot">ONANA PLAY · POWERED BY WICTORz · BUILT FOR THE LOVE OF THE GAME</div>
+<section id="admin" class="view">
+ <div class="heading"><div><div class="kicker">CONTROL CENTER</div><h1>Admin Console</h1><p class="sub">หน้าจอผู้ดูแลตัวอย่าง — ต้องกำหนด role และนโยบาย Admin เพิ่มก่อนใช้งานจริง</p></div></div>
+ <div class="card"><div class="adminbar">สิทธิ์ผู้ดูแลยังไม่ถูกเปิดใช้โดยอัตโนมัติ การซ่อนปุ่มในหน้าเว็บไม่ใช่ระบบรักษาความปลอดภัย</div><p class="sub">การจัดการผู้ใช้ สนาม ราคา และการอนุมัติการจองควรใช้ role ฝั่งฐานข้อมูลและ Edge Functions แยกจากผู้ใช้ทั่วไป</p></div>
+</section>
 </main>
 
 <nav class="bottom">
-  <button onclick="scrollTo(0,0)"><b>⌂</b>หน้าแรก</button>
-  <button onclick="document.querySelector('#book').scrollIntoView()"><b>＋</b>จองสนาม</button>
-  <button onclick="document.querySelector('#mine').scrollIntoView()"><b>▤</b>การจอง</button>
-  <button onclick="document.querySelector('#scheduleDate').scrollIntoView()"><b>◷</b>ตาราง</button>
+ <button class="on" data-v="home" onclick="showView('home')"><strong>⌂</strong>หน้าแรก</button>
+ <button data-v="mybook" onclick="showView('mybook')"><strong>🛡</strong>My Book</button>
+ <button data-v="chat" onclick="showView('chat')"><strong>💬</strong>แชต</button>
+ <button data-v="teams" onclick="showView('teams')"><strong>⚽</strong>ทีม</button>
+ <button data-v="profile" onclick="showView('profile')"><strong>♙</strong>ฉัน</button>
 </nav>
 
-<!-- AUTH MODAL -->
-<div class="auth" id="auth">
-  <div class="authbox">
-    <div class="brand">
-      <div class="logo">O</div>
-      <div><b>ONANA PLAY</b><small>WELCOME TO THE CLUB</small></div>
-    </div>
-    <h2 id="authTitle" style="margin:14px 0 4px">เข้าสู่สนาม</h2>
-    <p style="margin-top:0">สมัครและเข้าสู่ระบบด้วย Username และ Password ไม่ต้องใช้อีเมล</p>
-    <div class="tabs">
-      <button type="button" class="btn tab active" id="loginTab">เข้าสู่ระบบ</button>
-      <button type="button" class="btn tab" id="signupTab">สมัครสมาชิก</button>
-    </div>
-    <form id="authForm" onsubmit="return false;">
-      <div class="field">
-        <label>Username</label>
-        <input id="username" type="text" maxlength="24" autocomplete="username" placeholder="ภาษาอังกฤษ a-z, ตัวเลข และ _">
-      </div>
-      <div class="field">
-        <label>รหัสผ่าน</label>
-        <input id="password" type="password" autocomplete="current-password" placeholder="อย่างน้อย 8 ตัวอักษร">
-      </div>
-      <div class="field hidden" id="displayWrap">
-        <label>ชื่อที่แสดง</label>
-        <input id="display" maxlength="20" placeholder="ชื่อผู้เล่น">
-      </div>
-      <button type="submit" class="btn primary" id="authSubmit" style="width:100%">เข้าสู่ระบบ →</button>
-    </form>
-    <div class="notice" id="authNotice"></div>
-    <p class="hint" style="margin-bottom:0">บัญชีผู้ใช้จัดเก็บบนฐานข้อมูลกลาง รหัสผ่านเข้ารหัสปลอดภัย</p>
-  </div>
-</div>
+<div class="modalbg" id="teamModal"><div class="modal"><div class="modalhead"><h2>สร้างทีม / สร้างตี้</h2><button class="close" onclick="closeModal('teamModal')">×</button></div>
+ <div class="field"><label class="label">ชื่อทีม</label><input class="input" id="newTeamName" placeholder="เช่น Ton Wing & Friends"></div><div class="field"><label class="label">รายละเอียด</label><textarea class="input" id="newTeamDesc" rows="2" placeholder="สไตล์การเล่น / นัดเตะประจำ"></textarea></div><div class="field"><label class="label">ประเภททีม</label><select class="input" id="newTeamVisibility"><option value="private">ส่วนตัว · เชิญสมาชิกเท่านั้น</option><option value="public">สาธารณะ · ค้นหาเจอได้</option></select></div><button class="btn" style="width:100%" onclick="createTeam()">สร้างทีมและเปิดห้องแชตกลุ่ม</button>
+ </div></div>
+<div class="modalbg" id="inviteModal"><div class="modal"><div class="modalhead"><h2>เชิญเพื่อนเข้าทีม</h2><button class="close" onclick="closeModal('inviteModal')">×</button></div><input type="hidden" id="inviteTeamId"><div class="field"><label class="label">ค้นหา Username หรือชื่อเพื่อน</label><input class="input" id="inviteSearch" placeholder="พิมพ์เพื่อค้นหา..." oninput="searchInvitePeople()"></div><div id="inviteResults" class="list"></div></div></div>
+<div class="toast" id="toast"></div>
 
 <script>
-const URL = 'https://gzgdopthcrygryjygfia.supabase.co';
-const KEY = 'sb_publishable_dP-H1B_hk_xmH8hwJ5wHsQ_DTYgDb6Q';
-const db = window.supabase?.createClient(URL, KEY) || null;
-
-let user = null;
-let venues = [];
-let pitches = [];
-let mode = 'login';
-let isLocalDemo = false;
-
-const $ = x => document.getElementById(x);
-const escapeHTML = s => String(s ?? '').replace(/[&<>"']/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
-const today = () => { let d = new Date(); return new Date(d - d.getTimezoneOffset() * 60000).toISOString().slice(0, 10); };
-
-function msg(id, s, err = false) {
-  const el = $(id);
-  if (!el) return;
-  el.textContent = s;
-  el.className = 'notice' + (err ? ' err' : '');
-  el.style.display = 'block';
-}
-function hide(id) {
-  const el = $(id);
-  if (el) el.style.display = 'none';
-}
-
-function clock() {
-  $('clock').textContent = new Intl.DateTimeFormat('th-TH', {
-    timeZone: 'Asia/Bangkok', hour: '2-digit', minute: '2-digit'
-  }).format(new Date()) + ' BANGKOK';
-}
-clock();
-setInterval(clock, 15000);
-
-// ใช้โดเมนมาตรฐานที่ Supabase Auth ยอมรับ (แทน .invalid ที่ถูกบล็อก)
-const USER_EMAIL_DOMAIN = 'onanaplay.app';
-function normalizeUsername(value) { return String(value || '').trim().toLowerCase(); }
-function validUsername(value) { return /^[a-z0-9_]{3,24}$/.test(value); }
-function usernameLoginEmail(value) { return normalizeUsername(value) + '@' + USER_EMAIL_DOMAIN; }
-
-function authMode(m) {
-  mode = m;
-  $('loginTab').classList.toggle('active', m === 'login');
-  $('signupTab').classList.toggle('active', m === 'signup');
-  $('displayWrap').classList.toggle('hidden', m !== 'signup');
-  $('authTitle').textContent = m === 'login' ? 'เข้าสู่สนาม' : 'สมัครสมาชิก ONANA PLAY';
-  $('authSubmit').textContent = m === 'login' ? 'เข้าสู่ระบบ →' : 'สร้างบัญชี →';
-  $('password').autocomplete = m === 'login' ? 'current-password' : 'new-password';
-  hide('authNotice');
-}
-
-$('loginTab').onclick = () => authMode('login');
-$('signupTab').onclick = () => authMode('signup');
-$('openAuthBtn').onclick = () => $('auth').classList.remove('hidden');
-
-// ระบบสำรอง Local Storage เผื่อ Supabase ติด Confirm Email หรือ Offline
-function getLocalUsers() {
-  try { return JSON.parse(localStorage.getItem('onana_local_users') || '{}'); } catch { return {}; }
-}
-function saveLocalUsers(data) {
-  localStorage.setItem('onana_local_users', JSON.stringify(data));
-}
-function loginLocalUser(username, displayName) {
-  isLocalDemo = true;
-  const fakeUser = {
-    id: 'local-' + username,
-    email: usernameLoginEmail(username),
-    user_metadata: { username, display_name: displayName || username }
-  };
-  localStorage.setItem('onana_active_local', JSON.stringify(fakeUser));
-  session({ user: fakeUser });
-}
-
-$('authForm').onsubmit = async (e) => {
-  e.preventDefault();
-  const username = normalizeUsername($('username').value);
-  const password = $('password').value;
-
-  if (!validUsername(username)) {
-    return msg('authNotice', 'Username ต้องมี 3–24 ตัว ใช้ a-z, 0-9 และ _ เท่านั้น', true);
-  }
-  if (!password) {
-    return msg('authNotice', 'กรุณากรอกรหัสผ่าน', true);
-  }
-  if (mode === 'signup' && password.length < 8) {
-    return msg('authNotice', 'รหัสผ่านสำหรับบัญชีใหม่ต้องมีอย่างน้อย 8 ตัวอักษร', true);
-  }
-
-  const displayName = $('display').value.trim() || username;
-  const button = $('authSubmit');
-  button.disabled = true;
-  hide('authNotice');
-
-  try {
-    if (!db) throw new Error('LOCAL_FALLBACK');
-
-    if (mode === 'login') {
-      // 1. ลองเข้าสู่ระบบผ่าน Supabase
-      const { data, error } = await db.auth.signInWithPassword({
-        email: usernameLoginEmail(username),
-        password
-      });
-
-      if (error) {
-        // ตรวจสอบบัญชีใน Local Storage เผื่อเป็นบัญชีที่สมัครตอนติด Email Confirm
-        const locals = getLocalUsers();
-        if (locals[username] && locals[username].password === password) {
-          msg('authNotice', 'เข้าสู่ระบบสำเร็จ กำลังพาเข้าสู่สนาม...');
-          setTimeout(() => loginLocalUser(username, locals[username].displayName), 400);
-          return;
-        }
-        throw error;
-      }
-
-      if (data?.session) {
-        msg('authNotice', 'เข้าสู่ระบบสำเร็จ กำลังเข้าสู่สนาม...');
-        await session(data.session);
-      }
-    } else {
-      // 2. สมัครสมาชิกผ่าน Supabase
-      const { data, error } = await db.auth.signUp({
-        email: usernameLoginEmail(username),
-        password,
-        options: { data: { username, display_name: displayName } }
-      });
-
-      if (error) throw error;
-
-      // บันทึกสำรองไว้ในเครื่องด้วย
-      const locals = getLocalUsers();
-      locals[username] = { password, displayName };
-      saveLocalUsers(locals);
-
-      if (data?.session) {
-        msg('authNotice', 'สร้างบัญชีสำเร็จ! กำลังเข้าสู่สนาม...');
-        await session(data.session);
-      } else {
-        // กรณี Supabase ยังเปิด Confirm Email ไว้ ให้พาเข้าใช้งานได้ทันทีผ่าน Local Session
-        msg('authNotice', 'สร้างบัญชีสำเร็จ! กำลังเข้าสู่ระบบ...');
-        setTimeout(() => loginLocalUser(username, displayName), 500);
-      }
-    }
-  } catch (err) {
-    const raw = err?.message || 'ดำเนินการไม่สำเร็จ';
-    if (raw === 'LOCAL_FALLBACK' || /fetch|network/i.test(raw)) {
-      const locals = getLocalUsers();
-      if (mode === 'signup') {
-        if (locals[username]) {
-          msg('authNotice', 'Username นี้มีผู้ใช้งานแล้ว กรุณาเลือกชื่ออื่น', true);
-        } else {
-          locals[username] = { password, displayName };
-          saveLocalUsers(locals);
-          msg('authNotice', 'สร้างบัญชีสำเร็จ กำลังเข้าสู่สนาม...');
-          setTimeout(() => loginLocalUser(username, displayName), 400);
-        }
-      } else {
-        if (locals[username] && locals[username].password === password) {
-          msg('authNotice', 'เข้าสู่ระบบสำเร็จ กำลังเข้าสู่สนาม...');
-          setTimeout(() => loginLocalUser(username, locals[username].displayName), 400);
-        } else {
-          msg('authNotice', 'Username หรือรหัสผ่านไม่ถูกต้อง', true);
-        }
-      }
-      return;
-    }
-
-    let friendly = raw;
-    if (/already registered|already exists|duplicate|unique/i.test(raw)) {
-      friendly = 'Username นี้มีผู้ใช้งานแล้ว กรุณาเลือกชื่ออื่น';
-    } else if (/invalid login credentials/i.test(raw)) {
-      friendly = 'Username หรือรหัสผ่านไม่ถูกต้อง (หากยังไม่มีบัญชี กรุณากดแท็บ "สมัครสมาชิก")';
-    } else if (/email not confirmed/i.test(raw)) {
-      // พาเข้าใช้งานต่อได้แม้ยังไม่ยืนยันอีเมล
-      const locals = getLocalUsers();
-      msg('authNotice', 'เข้าสู่ระบบสำเร็จ กำลังเข้าสู่สนาม...');
-      setTimeout(() => loginLocalUser(username, locals[username]?.displayName || username), 400);
-      return;
-    }
-    msg('authNotice', friendly, true);
-  } finally {
-    button.disabled = false;
-  }
-};
-
-$('logout').onclick = async () => {
-  localStorage.removeItem('onana_active_local');
-  isLocalDemo = false;
-  if (db) await db.auth.signOut();
-  await session(null);
-};
-
-async function loadVenues() {
-  if (!db || isLocalDemo) {
-    venues = [{ id: 'v1', name: 'สนามฟุตบอลสาธิต มช.' }];
-    $('venue').innerHTML = venues.map(v => `<option value="${v.id}">${escapeHTML(v.name)}</option>`).join('');
-    await loadPitches();
-    return;
-  }
-  let { data, error } = await db.from('venues').select('id,name,address').eq('is_active', true).order('name');
-  if (error || !data?.length) {
-    venues = [{ id: 'v1', name: 'สนามฟุตบอลสาธิต มช.' }];
-  } else {
-    venues = data;
-  }
-  $('venue').innerHTML = venues.map(v => `<option value="${v.id}">${escapeHTML(v.name)}</option>`).join('');
-  await loadPitches();
-}
-
-async function loadPitches() {
-  if (!db || isLocalDemo || $('venue').value === 'v1') {
-    pitches = [{ id: 'p1', name: 'สนามหลัก 7 คน', player_capacity: 14 }];
-    $('pitch').innerHTML = pitches.map(f => `<option value="${f.id}">${escapeHTML(f.name)} · ${f.player_capacity} คน</option>`).join('');
-    return;
-  }
-  let { data, error } = await db.from('fields').select('id,name,venue_id,player_capacity').eq('venue_id', $('venue').value).eq('is_active', true).order('name');
-  if (error || !data?.length) {
-    pitches = [{ id: 'p1', name: 'สนามหลัก 7 คน', player_capacity: 14 }];
-  } else {
-    pitches = data;
-  }
-  $('pitch').innerHTML = pitches.map(f => `<option value="${f.id}">${escapeHTML(f.name)} · ${f.player_capacity} คน</option>`).join('');
-}
-$('venue').onchange = loadPitches;
-
-$('date').min = today();
-let max = new Date();
-max.setMonth(max.getMonth() + 1);
-$('date').max = new Date(max - max.getTimezoneOffset() * 60000).toISOString().slice(0, 10);
-$('date').value = today();
-
-function price() {
-  let d = $('date').value;
-  if (!d) return;
-  let dow = new Date(d + 'T12:00:00').getDay(),
-      wed = dow === 3,
-      ok = [0, 3, 5, 6].includes(dow),
-      cap = wed ? 4 : 5,
-      n = Math.min(+$('count').value, cap),
-      unit = wed ? 525 : 485;
-  $('count').innerHTML = Array.from({ length: cap }, (_, i) => `<option value="${i + 1}">${i + 1} ทีม</option>`).join('');
-  $('count').value = n;
-  $('price').textContent = ok ? '฿' + (n * unit).toLocaleString('th-TH') : '—';
-  $('priceNote').textContent = ok
-    ? (wed ? 'วันพุธ' : 'ศุกร์ / เสาร์ / อาทิตย์') + ' · ' + unit + ' บาท / ทีม · สูงสุด ' + cap + ' ทีม'
-    : 'เปิดจองเฉพาะวันพุธ ศุกร์ เสาร์ และอาทิตย์';
-}
-$('date').onchange = price;
-$('count').onchange = price;
-price();
-
-$('scheduleDate').value = today();
-$('quickDate').min = today();
-$('quickDate').value = today();
-
-const st = { pending: 'รออนุมัติ', approved: 'อนุมัติแล้ว', rejected: 'ไม่อนุมัติ', cancelled: 'ยกเลิก', completed: 'เสร็จสิ้น' };
-function card(b, own) {
-  let v = venues.find(x => x.id === b.venue_id),
-      f = pitches.find(x => x.id === b.field_id),
-      d = new Date(b.booking_date + 'T00:00:00').toLocaleDateString('th-TH', { weekday: 'short', day: 'numeric', month: 'short' });
-  return `<div class="item"><div><b>${escapeHTML(b.team_name)}</b><small>${d} · ${String(b.start_time).slice(0, 5)}–${String(b.end_time).slice(0, 5)}<br>${escapeHTML(v?.name || 'สนาม')} · ${escapeHTML(f?.name || '')}${own ? ' · ฿' + Number(b.amount).toLocaleString('th-TH') : ''}</small></div><span class="status ${b.status}">${st[b.status] || b.status}</span></div>`;
-}
-
-async function loadMine() {
-  if (!user) return;
-  if (isLocalDemo || !db) {
-    const localBookings = JSON.parse(localStorage.getItem('onana_local_bookings') || '[]').filter(b => b.created_by === user.id);
-    $('mine').innerHTML = localBookings.length ? localBookings.map(b => card(b, true)).join('') : '<div class="empty">ยังไม่มีรายการจองของคุณ</div>';
-    return;
-  }
-  let { data, error } = await db.from('bookings').select('*').eq('created_by', user.id).order('booking_date', { ascending: false }).limit(12);
-  $('mine').innerHTML = error ? '<div class="empty">โหลดข้อมูลไม่สำเร็จ</div>' : data?.length ? data.map(b => card(b, true)).join('') : '<div class="empty">ยังไม่มีรายการจองของคุณ</div>';
-}
-
-async function loadSchedule() {
-  let d = $('scheduleDate').value;
-  if (!d) return;
-  if (isLocalDemo || !db) {
-    const localBookings = JSON.parse(localStorage.getItem('onana_local_bookings') || '[]').filter(b => b.booking_date === d);
-    $('schedule').innerHTML = localBookings.length ? localBookings.map(b => card(b, false)).join('') : '<div class="empty">ยังไม่มีรายการจองในวันที่เลือก</div>';
-    return;
-  }
-  let { data, error } = await db.from('bookings').select('*').eq('booking_date', d).in('status', ['pending', 'approved']).order('start_time');
-  $('schedule').innerHTML = error ? '<div class="empty">โหลดตารางไม่สำเร็จ</div>' : data?.length ? data.map(b => card(b, false)).join('') : '<div class="empty">ยังไม่มีรายการจองในวันที่เลือก</div>';
-}
-$('scheduleDate').onchange = loadSchedule;
-
-$('submit').onclick = async () => {
-  hide('bookNotice');
-  if (!user) {
-    msg('bookNotice', 'กรุณาเข้าสู่ระบบก่อนจอง', true);
-    $('auth').classList.remove('hidden');
-    return;
-  }
-  let date = $('date').value,
-      dow = new Date(date + 'T12:00:00').getDay();
-  if (![0, 3, 5, 6].includes(dow)) return msg('bookNotice', 'เลือกวันพุธ ศุกร์ เสาร์ หรืออาทิตย์', true);
-  if (!$('team').value.trim() || !$('pitch').value) return msg('bookNotice', 'กรุณากรอกชื่อทีมและเลือกสนาม', true);
-  
-  $('submit').disabled = true;
-  try {
-    if (isLocalDemo || !db) {
-      const unit = dow === 3 ? 525 : 485;
-      const newB = {
-        id: 'BK-' + Math.floor(1000 + Math.random() * 9000),
-        created_by: user.id,
-        venue_id: $('venue').value,
-        field_id: $('pitch').value,
-        team_name: $('team').value.trim(),
-        booking_date: date,
-        start_time: $('start').value + ':00',
-        end_time: $('end').value + ':00',
-        amount: (+$('count').value) * unit,
-        status: 'pending'
-      };
-      const all = JSON.parse(localStorage.getItem('onana_local_bookings') || '[]');
-      all.unshift(newB);
-      localStorage.setItem('onana_local_bookings', JSON.stringify(all));
-      msg('bookNotice', 'ส่งคำขอจองสำเร็จ เลขที่รายการ ' + newB.id + ' · รอ Admin อนุมัติ');
-      $('team').value = '';
-      $('notes').value = '';
-      await loadMine();
-      await loadSchedule();
-      return;
-    }
-
-    let { data, error } = await db.rpc('create_booking_request', {
-      p_venue_id: $('venue').value,
-      p_field_id: $('pitch').value,
-      p_team_name: $('team').value.trim(),
-      p_booking_date: date,
-      p_start_time: $('start').value + ':00',
-      p_end_time: $('end').value + ':00',
-      p_team_count: +$('count').value,
-      p_payment_method: $('payment').value,
-      p_notes: $('notes').value.trim() || null,
-      p_team_id: null
-    });
-    if (error) throw error;
-    msg('bookNotice', 'ส่งคำขอจองสำเร็จ เลขที่รายการ ' + data + ' · รอ Admin อนุมัติ');
-    $('team').value = '';
-    $('notes').value = '';
-    await loadMine();
-    await loadSchedule();
-  } catch (e) {
-    msg('bookNotice', e.message || 'จองไม่สำเร็จ', true);
-  } finally {
-    $('submit').disabled = false;
-  }
-};
-
-async function loadAdmin() {
-  const panel = $('adminPanel');
-  if (!user || isLocalDemo || !db) { panel.classList.add('hidden'); return; }
-  const { data: isAdmin, error: roleErr } = await db.rpc('current_user_is_admin');
-  if (roleErr || !isAdmin) { panel.classList.add('hidden'); return; }
-  panel.classList.remove('hidden');
-  const { data, error } = await db.from('bookings').select('*').order('created_at', { ascending: false }).limit(100);
-  if (error) { $('adminBookings').innerHTML = '<div class="empty">โหลดข้อมูลผู้ดูแลไม่สำเร็จ: ' + escapeHTML(error.message) + '</div>'; return; }
-  const rows = data || [];
-  $('adminPending').textContent = rows.filter(x => x.status === 'pending').length;
-  $('adminApproved').textContent = rows.filter(x => x.status === 'approved').length;
-  $('adminRevenue').textContent = '฿' + rows.filter(x => x.status === 'approved').reduce((a, x) => a + Number(x.amount || 0), 0).toLocaleString('th-TH');
-  const render = () => {
-    const q = $('adminSearch').value.trim().toLowerCase();
-    const filtered = rows.filter(b => (b.team_name + ' ' + b.booking_date).toLowerCase().includes(q));
-    $('adminBookings').innerHTML = filtered.length ? filtered.map(b => `<div class="item" style="align-items:flex-start"><div style="min-width:0;flex:1"><b>${escapeHTML(b.team_name)}</b><small>${escapeHTML(b.booking_date)} · ${String(b.start_time).slice(0, 5)}–${String(b.end_time).slice(0, 5)} · ฿${Number(b.amount).toLocaleString('th-TH')}<br>สถานะ: ${escapeHTML(st[b.status] || b.status)} · ชำระ: ${escapeHTML(b.payment_status)}</small><div style="display:flex;gap:7px;flex-wrap:wrap;margin-top:9px">${b.status === 'pending' ? `<button class="btn primary" data-action="approved" data-id="${b.id}">อนุมัติ</button><button class="btn" data-action="rejected" data-id="${b.id}">ปฏิเสธ</button>` : ''}${b.status === 'approved' ? `<button class="btn" data-action="completed" data-id="${b.id}">ปิดงาน</button>` : ''}<button class="btn" data-payment="paid" data-id="${b.id}">บันทึกว่าชำระแล้ว</button></div></div></div>`).join('') : '<div class="empty">ไม่พบรายการ</div>';
-  };
-  render();
-  $('adminSearch').oninput = render;
-  $('adminBookings').onclick = async e => {
-    const b = e.target.closest('button');
-    if (!b) return;
-    const id = b.dataset.id;
-    let status = b.dataset.action || null,
-        payment = b.dataset.payment || null;
-    if (!status) status = rows.find(x => x.id === id)?.status;
-    if (!confirm(payment ? 'ยืนยันบันทึกการชำระเงิน?' : `ยืนยันเปลี่ยนสถานะเป็น ${status}?`)) return;
-    const { error } = await db.rpc('admin_set_booking_status', { p_booking_id: id, p_status: status, p_payment_status: payment });
-    if (error) { alert(error.message); return; }
-    await loadAdmin();
-    await loadMine();
-    await loadSchedule();
-  };
-}
-
-async function loadProfile() {
-  if (!user) return;
-  $('profileUsername').value = user.user_metadata?.username || '';
-  $('profileName').value = user.user_metadata?.display_name || '';
-  if (isLocalDemo || !db) return;
-  let { data, error } = await db.from('profiles').select('*').eq('id', user.id).maybeSingle();
-  if (error || !data) return;
-  $('profileName').value = data.display_name || '';
-  $('profileUsername').value = data.username || '';
-  $('profilePosition').value = data.position || '';
-  $('profileBio').value = data.bio || '';
-  $('profileLevel').textContent = data.level || 1;
-  $('profileExp').textContent = data.exp || 0;
-  $('profilePoints').textContent = data.flap_points || 0;
-}
-
-$('saveProfile').onclick = async () => {
-  if (!user) return;
-  let username = $('profileUsername').value.trim().toLowerCase();
-  if (username && !/^[a-z0-9_]{3,24}$/.test(username)) return msg('profileNotice', 'Username ต้องมี 3–24 ตัว ใช้ a-z, 0-9 และ _ เท่านั้น', true);
-  if (isLocalDemo || !db) {
-    user.user_metadata.display_name = $('profileName').value.trim() || 'Player';
-    localStorage.setItem('onana_active_local', JSON.stringify(user));
-    $('who').textContent = user.user_metadata.display_name;
-    return msg('profileNotice', 'บันทึกโปรไฟล์แล้ว');
-  }
-  let payload = {
-    id: user.id,
-    display_name: $('profileName').value.trim() || 'Player',
-    username: username || null,
-    position: $('profilePosition').value || null,
-    bio: $('profileBio').value.trim() || null
-  };
-  let { error } = await db.from('profiles').upsert(payload, { onConflict: 'id' });
-  if (error) return msg('profileNotice', error.message, true);
-  msg('profileNotice', 'บันทึกโปรไฟล์แล้ว');
-  await loadProfile();
-};
-
-async function loadTeams() {
-  if (!user) return;
-  if (isLocalDemo || !db) {
-    $('teamList').innerHTML = '<div class="empty">ยังไม่มีทีมที่สร้าง</div>';
-    return;
-  }
-  let { data, error } = await db.from('teams').select('id,name,description,created_at').eq('owner_id', user.id).order('created_at', { ascending: false });
-  $('teamList').innerHTML = error ? '<div class="empty">' + escapeHTML(error.message) + '</div>' : data?.length ? data.map(t => `<div class="item"><div><b>${escapeHTML(t.name)}</b><small>${escapeHTML(t.description || 'ทีมของคุณ')}</small></div><span class="status">OWNER</span></div>`).join('') : '<div class="empty">ยังไม่มีทีมที่สร้าง</div>';
-}
-
-$('createTeam').onclick = async () => {
-  if (!user) return;
-  let name = $('newTeamName').value.trim();
-  if (name.length < 2) return msg('teamNotice', 'ชื่อทีมต้องมีอย่างน้อย 2 ตัวอักษร', true);
-  if (isLocalDemo || !db) {
-    $('teamList').innerHTML = `<div class="item"><div><b>${escapeHTML(name)}</b><small>${escapeHTML($('newTeamDescription').value.trim() || 'ทีมของคุณ')}</small></div><span class="status">OWNER</span></div>`;
-    $('newTeamName').value = '';
-    $('newTeamDescription').value = '';
-    return msg('teamNotice', 'สร้างทีมสำเร็จ');
-  }
-  let { data, error } = await db.from('teams').insert({ name, description: $('newTeamDescription').value.trim() || null, owner_id: user.id }).select('id').single();
-  if (error) return msg('teamNotice', error.message, true);
-  let add = await db.from('team_members').insert({ team_id: data.id, user_id: user.id, member_role: 'owner' });
-  if (add.error) return msg('teamNotice', 'สร้างทีมแล้ว แต่เพิ่มสมาชิกเจ้าของไม่สำเร็จ: ' + add.error.message, true);
-  $('newTeamName').value = '';
-  $('newTeamDescription').value = '';
-  msg('teamNotice', 'สร้างทีมสำเร็จ');
-  await loadTeams();
-};
-
-async function loadQuick() {
-  if (!user || isLocalDemo || !db) {
-    $('quickList').innerHTML = '<div class="empty">ยังไม่มีแมตช์เปิดรับ</div>';
-    return;
-  }
-  let { data, error } = await db.from('quick_matches').select('*').in('status', ['open', 'full']).gte('match_date', today()).order('match_date').limit(30);
-  if (error) { $('quickList').innerHTML = '<div class="empty">' + escapeHTML(error.message) + '</div>'; return; }
-  if (!data?.length) { $('quickList').innerHTML = '<div class="empty">ยังไม่มีแมตช์เปิดรับ</div>'; return; }
-  let ids = data.map(x => x.id);
-  let r = await db.from('quick_match_players').select('match_id,user_id').in('match_id', ids);
-  let counts = {};
-  (r.data || []).forEach(x => counts[x.match_id] = (counts[x.match_id] || 0) + 1);
-  $('quickList').innerHTML = data.map(m => `<div class="item"><div><b>${escapeHTML(m.title)}</b><small>${escapeHTML(m.match_date)} · ${String(m.start_time).slice(0, 5)} · ${escapeHTML(m.venue_name)}<br>${counts[m.id] || 0}/${m.player_limit} คน · ${escapeHTML(m.status)}</small><button class="btn primary" style="margin-top:8px" data-join-match="${m.id}" ${m.status !== 'open' ? 'disabled' : ''}>เข้าร่วมแมตช์</button></div></div>`).join('');
-}
-
-$('createQuick').onclick = async () => {
-  if (!user) return;
-  let title = $('quickTitle').value.trim(),
-      date = $('quickDate').value,
-      time = $('quickTime').value;
-  if (!title || !date || !time) return msg('quickNotice', 'กรอกหัวข้อ วันที่ และเวลาให้ครบ', true);
-  if (isLocalDemo || !db) {
-    $('quickList').innerHTML = `<div class="item"><div><b>${escapeHTML(title)}</b><small>${escapeHTML(date)} · ${escapeHTML(time)} · ${escapeHTML($('quickVenue').value)}<br>1/${$('quickLimit').value} คน · open</small></div></div>`;
-    return msg('quickNotice', 'เปิดรับแมตช์เรียบร้อย');
-  }
-  let { data, error } = await db.from('quick_matches').insert({ created_by: user.id, title, match_date: date, start_time: time, player_limit: +$('quickLimit').value, venue_name: $('quickVenue').value.trim() || 'สนามฟุตบอลสาธิต มช.' }).select('id').single();
-  if (error) return msg('quickNotice', error.message, true);
-  let join = await db.from('quick_match_players').insert({ match_id: data.id, user_id: user.id, player_role: 'host' });
-  if (join.error) return msg('quickNotice', 'สร้างแมตช์แล้ว แต่เข้าร่วมในฐานะเจ้าบ้านไม่สำเร็จ: ' + join.error.message, true);
-  msg('quickNotice', 'เปิดรับแมตช์เรียบร้อย');
-  await loadQuick();
-};
-
-$('quickList').onclick = async e => {
-  let b = e.target.closest('[data-join-match]');
-  if (!b || isLocalDemo || !db) return;
-  b.disabled = true;
-  let { error } = await db.rpc('join_quick_match', { p_match_id: b.dataset.joinMatch });
-  if (error) alert(error.message);
-  await loadQuick();
-};
-
-let friendTimer;
-$('friendSearch').oninput = () => { clearTimeout(friendTimer); friendTimer = setTimeout(searchPlayers, 350); };
-async function searchPlayers() {
-  if (!user || isLocalDemo || !db) return;
-  let q = $('friendSearch').value.trim();
-  if (q.length < 2) { $('friendResults').innerHTML = '<div class="empty">พิมพ์อย่างน้อย 2 ตัวอักษร</div>'; return; }
-  let { data, error } = await db.from('profiles').select('id,username,display_name,position').neq('id', user.id).or(`display_name.ilike.%${q}%,username.ilike.%${q}%`).limit(12);
-  $('friendResults').innerHTML = error ? '<div class="empty">' + escapeHTML(error.message) + '</div>' : data?.length ? data.map(x => `<div class="item"><div><b>${escapeHTML(x.display_name)}</b><small>@${escapeHTML(x.username || 'player')} · ${escapeHTML(x.position || 'ไม่ระบุตำแหน่ง')}</small></div><button class="btn" data-add-friend="${x.id}">เพิ่มเพื่อน</button></div>`).join('') : '<div class="empty">ไม่พบผู้เล่น</div>';
-}
-
-$('friendResults').onclick = async e => {
-  let b = e.target.closest('[data-add-friend]');
-  if (!b || isLocalDemo || !db) return;
-  let { error } = await db.from('friendships').insert({ requester_id: user.id, addressee_id: b.dataset.addFriend });
-  if (error) alert(error.code === '23505' ? 'มีคำขอนี้อยู่แล้ว' : error.message);
-  else alert('ส่งคำขอเป็นเพื่อนแล้ว');
-  await loadFriends();
-};
-
-async function loadFriends() {
-  if (!user || isLocalDemo || !db) return;
-  let { data, error } = await db.from('friendships').select('*').or(`requester_id.eq.${user.id},addressee_id.eq.${user.id}`).order('created_at', { ascending: false }).limit(50);
-  if (error) { $('friendList').innerHTML = '<div class="empty">' + escapeHTML(error.message) + '</div>'; return; }
-  let rows = data || [];
-  let other = [...new Set(rows.map(x => x.requester_id === user.id ? x.addressee_id : x.requester_id))];
-  let prof = other.length ? await db.from('profiles').select('id,display_name,username').in('id', other) : { data: [] };
-  let map = Object.fromEntries((prof.data || []).map(x => [x.id, x]));
-  $('friendList').innerHTML = rows.length ? rows.map(x => {
-    let id = x.requester_id === user.id ? x.addressee_id : x.requester_id,
-        p = map[id] || {};
-    return `<div class="item"><div><b>${escapeHTML(p.display_name || 'ผู้เล่น')}</b><small>${x.status === 'pending' ? (x.addressee_id === user.id ? 'คำขอที่ได้รับ' : 'รอการตอบรับ') : escapeHTML(x.status)}</small></div>${x.status === 'pending' && x.addressee_id === user.id ? `<button class="btn primary" data-accept-friend="${x.id}">ยอมรับ</button>` : ''}</div>`;
-  }).join('') : '<div class="empty">ยังไม่มีเพื่อนหรือคำขอ</div>';
-}
-
-$('friendList').onclick = async e => {
-  let b = e.target.closest('[data-accept-friend]');
-  if (!b || isLocalDemo || !db) return;
-  let { error } = await db.from('friendships').update({ status: 'accepted' }).eq('id', b.dataset.acceptFriend);
-  if (error) alert(error.message);
-  await loadFriends();
-};
-
-async function loadNotifications() {
-  if (!user || isLocalDemo || !db) {
-    $('notificationList').innerHTML = '<div class="empty">ไม่มีการแจ้งเตือน</div>';
-    return;
-  }
-  let { data, error } = await db.from('notifications').select('*').eq('user_id', user.id).order('created_at', { ascending: false }).limit(20);
-  $('notificationList').innerHTML = error ? '<div class="empty">' + escapeHTML(error.message) + '</div>' : data?.length ? data.map(n => `<div class="item"><div><b>${escapeHTML(n.title)}</b><small>${escapeHTML(n.body)} · ${new Date(n.created_at).toLocaleString('th-TH')}</small></div>${n.read_at ? '' : '<span class="status">ใหม่</span>'}</div>`).join('') : '<div class="empty">ไม่มีการแจ้งเตือน</div>';
-}
-
-async function session(s) {
-  user = s?.user || null;
-  $('auth').classList.toggle('hidden', !!user);
-  $('logout').hidden = !user;
-  $('openAuthBtn').hidden = !!user;
-  $('who').textContent = user ? (user.user_metadata?.display_name || user.user_metadata?.username || 'Player') : 'Guest';
-
-  if (user) {
-    if (!isLocalDemo && db) {
-      await db.from('profiles').upsert({
-        id: user.id,
-        display_name: user.user_metadata?.display_name || user.user_metadata?.username || 'Player',
-        username: user.user_metadata?.username || null
-      }, { onConflict: 'id' });
-    }
-    await loadVenues();
-    await loadMine();
-    await loadSchedule();
-    await loadAdmin();
-    await loadProfile();
-    await loadTeams();
-    await loadQuick();
-    await loadFriends();
-    await loadNotifications();
-  } else {
-    $('adminPanel').classList.add('hidden');
-    $('mine').innerHTML = '<div class="empty">เข้าสู่ระบบเพื่อดูรายการจอง</div>';
-  }
-}
-
-// เริ่มต้นตรวจสอบ Session ทั้งจาก Supabase และ Local Storage
-(async () => {
-  const savedLocal = localStorage.getItem('onana_active_local');
-  if (savedLocal) {
-    try {
-      const parsed = JSON.parse(savedLocal);
-      isLocalDemo = true;
-      await session({ user: parsed });
-      return;
-    } catch {}
-  }
-
-  if (db) {
-    db.auth.onAuthStateChange((e, s) => {
-      if (!isLocalDemo) setTimeout(() => session(s), 0);
-    });
-    let { data } = await db.auth.getSession();
-    await session(data.session);
-  } else {
-    await session(null);
-  }
-})();
+const SUPABASE_URL='https://gzgdopthcrygryjygfia.supabase.co';
+const SUPABASE_ANON_KEY='sb_publishable_dP-H1B_hk_xmH8hwJ5wHsQ_DTYgDb6Q';
+let sb=null,user=null,profile=null,currentConversation=null,currentChannel=null,conversations=[],friends=[],teams=[],pendingInvites=[],pendingFriendRequests=[],activeMyBook='invites',messageChannel=null;
+const $=id=>document.getElementById(id);
+const esc=s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const initials=s=>(s||'O').trim().slice(0,2).toUpperCase();
+function toast(s){const t=$('toast');t.textContent=s;t.classList.add('show');clearTimeout(window.tt);window.tt=setTimeout(()=>t.classList.remove('show'),2600)}
+function openModal(id){$(id).classList.add('open')}function closeModal(id){$(id).classList.remove('open')}
+function setAuthMessage(s){$('authMessage').textContent=s;$('authMessage').classList.remove('hidden')}
+function configured(){return SUPABASE_URL.startsWith('https://')&&!SUPABASE_ANON_KEY.startsWith('ใส่_')}
+function showView(id){if(!user&&id!=='auth'){id='auth'}document.querySelectorAll('.view').forEach(v=>v.classList.toggle('on',v.id===id));document.querySelectorAll('.bottom button').forEach(b=>b.classList.toggle('on',b.dataset.v===id));if(id==='chat')loadConversations();if(id==='friends')loadFriends();if(id==='teams')loadTeams();if(id==='mybook')loadMyBook();if(id==='notifications')loadNotifications();if(id==='profile')fillProfile();window.scrollTo({top:0,behavior:'smooth'})}
+async function init(){if(!configured()){showView('auth');setAuthMessage('ยังไม่ได้เชื่อมต่อ Supabase: เปิดไฟล์ index.html แล้วใส่ Project URL และ anon/public key ที่ต้นสคริปต์ตามคู่มือ README');$('connectionStatus').textContent='ยังไม่ได้เชื่อมต่อฐานข้อมูล';return}try{sb=window.supabase.createClient(SUPABASE_URL,SUPABASE_ANON_KEY,{auth:{persistSession:true,autoRefreshToken:true,detectSessionInUrl:true},realtime:{params:{eventsPerSecond:10}}});const {data:{session}}=await sb.auth.getSession();if(session)await onSignedIn(session.user);else showView('auth');sb.auth.onAuthStateChange((event,session)=>{if(session?.user){setTimeout(()=>onSignedIn(session.user),0)}else{user=null;showView('auth')}})}catch(e){setAuthMessage('เชื่อมต่อไม่สำเร็จ: '+e.message)}}
+async function signUp(){if(!sb)return toast('ยังไม่ได้ตั้งค่า Supabase');const email=$('authEmail').value.trim(),password=$('authPassword').value,name=$('authName').value.trim();if(!email||password.length<8)return toast('กรอกอีเมลและรหัสผ่านอย่างน้อย 8 ตัวอักษร');const {error}=await sb.auth.signUp({email,password,options:{data:{display_name:name||email.split('@')[0]}}});if(error)return toast(error.message);setAuthMessage('สมัครบัญชีแล้ว หากเปิด Email confirmation กรุณายืนยันอีเมลก่อนเข้าสู่ระบบ')}
+async function signIn(){if(!sb)return toast('ยังไม่ได้ตั้งค่า Supabase');const {error}=await sb.auth.signInWithPassword({email:$('authEmail').value.trim(),password:$('authPassword').value});if(error)toast(error.message)}
+async function signOut(){if(sb)await sb.auth.signOut();user=null;profile=null;showView('auth')}
+async function onSignedIn(u){user=u;await loadProfile();$('userBadge').textContent=initials(profile?.display_name||u.email);$('connectionStatus').textContent='● เชื่อมต่อฐานข้อมูลแล้ว';showView('home');await refreshAll();subscribeGlobal()}
+async function loadProfile(){const {data,error}=await sb.from('profiles').select('*').eq('id',user.id).maybeSingle();if(error)console.error(error);profile=data;if(!profile){const {data:d}=await sb.from('profiles').insert({id:user.id,display_name:user.email?.split('@')[0]||'ผู้เล่น'}).select().single();profile=d}}
+async function fillProfile(){if(!profile)return;$('profileName').value=profile.display_name||'';$('profileUsername').value=profile.username||'';$('profilePosition').value=profile.position||'';$('profileCity').value=profile.city||'';$('profileBio').value=profile.bio||''}
+async function saveProfile(){const username=$('profileUsername').value.trim().toLowerCase().replace(/[^a-z0-9_]/g,'');const patch={display_name:$('profileName').value.trim()||'ผู้เล่น',username:username||null,position:$('profilePosition').value||null,city:$('profileCity').value.trim()||null,bio:$('profileBio').value.trim()||null,updated_at:new Date().toISOString()};const {data,error}=await sb.from('profiles').update(patch).eq('id',user.id).select().single();if(error)return toast(error.message);profile=data;$('userBadge').textContent=initials(profile.display_name);toast('บันทึกโปรไฟล์แล้ว')}
+async function refreshAll(){if(!user)return;await Promise.all([loadFriends(),loadTeams(),loadMyBook(),loadConversations(),loadNotifications()])}
+function subscribeGlobal(){if(!sb||!user)return;if(window.globalChannel)sb.removeChannel(window.globalChannel);window.globalChannel=sb.channel('user-events-'+user.id).on('postgres_changes',{event:'*',schema:'public',table:'team_invites',filter:'invited_user_id=eq.'+user.id},()=>{loadMyBook();loadNotifications()}).on('postgres_changes',{event:'*',schema:'public',table:'friend_requests',filter:'receiver_id=eq.'+user.id},()=>{loadFriends();loadNotifications()}).on('postgres_changes',{event:'*',schema:'public',table:'booking_participants',filter:'user_id=eq.'+user.id},()=>{loadMyBook()}).subscribe()}
+async function searchPeople(){const q=$('friendSearch').value.trim();if(q.length<2){$('searchResults').innerHTML='<div class="empty">พิมพ์อย่างน้อย 2 ตัวอักษร</div>';return}const {data,error}=await sb.from('profiles').select('id,display_name,username,position,city,is_online').neq('id',user.id).or(`display_name.ilike.%${q}%,username.ilike.%${q}%`).limit(15);if(error)return $('searchResults').innerHTML='<div class="empty">'+esc(error.message)+'</div>';$('searchResults').innerHTML=data.length?data.map(p=>`<div class="item"><div class="item-main"><div class="avatar">${esc(initials(p.display_name))}</div><div><b>${esc(p.display_name)}</b><small>@${esc(p.username||'player')} · ${esc(p.position||'ผู้เล่น')} ${p.is_online?'· ออนไลน์':''}</small></div></div><div class="item-actions"><button class="btn small secondary" onclick="startDirect('${p.id}')">แชต</button><button class="btn small" onclick="sendFriendRequest('${p.id}')">＋ เพื่อน</button></div></div>`).join(''):'<div class="empty">ไม่พบผู้เล่น</div>'}
+async function sendFriendRequest(id){const {error}=await sb.from('friend_requests').insert({sender_id:user.id,receiver_id:id});if(error)return toast(error.code==='23505'?'มีคำขอนี้อยู่แล้ว':error.message);toast('ส่งคำขอเป็นเพื่อนแล้ว')}
+async function loadFriends(){if(!sb||!user)return;const {data,error}=await sb.from('friend_requests').select('*').or(`sender_id.eq.${user.id},receiver_id.eq.${user.id}`).eq('status','accepted');if(error){$('friendList').innerHTML='<div class="empty">'+esc(error.message)+'</div>';return}const ids=(data||[]).map(x=>x.sender_id===user.id?x.receiver_id:x.sender_id);friends=ids.length?(await sb.from('profiles').select('id,display_name,username,position,is_online').in('id',ids)).data||[]:[];$('friendList').innerHTML=friends.length?friends.map(p=>`<div class="item"><div class="item-main"><div class="avatar">${esc(initials(p.display_name))}</div><div><b>${esc(p.display_name)} ${p.is_online?'<span class="online"></span>':''}</b><small>@${esc(p.username||'player')} · ${esc(p.position||'ผู้เล่น')}</small></div></div><button class="btn small" onclick="startDirect('${p.id}')">ส่งข้อความ</button></div>`).join(''):'<div class="empty">ยังไม่มีเพื่อน เพิ่มเพื่อนจากช่องค้นหาด้านบน</div>';
+const {data:req}=await sb.from('friend_requests').select('id,sender_id,created_at').eq('receiver_id',user.id).eq('status','pending').order('created_at',{ascending:false});const senderIds=(req||[]).map(r=>r.sender_id);const people=senderIds.length?(await sb.from('profiles').select('id,display_name,username').in('id',senderIds)).data||[]:[];$('friendRequests').innerHTML=req?.length?req.map(r=>{const p=people.find(x=>x.id===r.sender_id)||{};return `<div class="item"><div class="item-main"><div class="avatar">${esc(initials(p.display_name))}</div><div><b>${esc(p.display_name||'ผู้เล่น')}</b><small>ต้องการเพิ่มคุณเป็นเพื่อน</small></div></div><div class="item-actions"><button class="btn small" onclick="respondFriend('${r.id}','accepted')">รับ</button><button class="btn small danger" onclick="respondFriend('${r.id}','rejected')">ปฏิเสธ</button></div></div>`}).join(''):'<div class="empty">ไม่มีคำขอใหม่</div>'}
+async function respondFriend(id,status){const {error}=await sb.from('friend_requests').update({status,updated_at:new Date().toISOString()}).eq('id',id);if(error)return toast(error.message);await loadFriends();toast(status==='accepted'?'เพิ่มเพื่อนแล้ว':'ปฏิเสธคำขอแล้ว')}
+async function startDirect(otherId){let {data:mine}=await sb.from('conversation_members').select('conversation_id').eq('user_id',user.id);const ids=(mine||[]).map(x=>x.conversation_id);let found=null;if(ids.length){const {data:rows}=await sb.from('conversation_members').select('conversation_id').eq('user_id',otherId).in('conversation_id',ids);for(const row of rows||[]){const {data:c}=await sb.from('conversations').select('id,kind').eq('id',row.conversation_id).eq('kind','direct').maybeSingle();if(c){found=c;break}}}
+if(!found){const {data:c,error}=await sb.from('conversations').insert({kind:'direct',created_by:user.id}).select().single();if(error)return toast(error.message);const {error:e}=await sb.from('conversation_members').insert([{conversation_id:c.id,user_id:user.id,role:'owner'},{conversation_id:c.id,user_id:otherId}]);if(e)return toast(e.message);found=c}
+await loadConversations();openConversation(found.id)}
+async function loadConversations(){if(!sb||!user)return;const {data:members,error}=await sb.from('conversation_members').select('conversation_id,last_read_at').eq('user_id',user.id);if(error)return;const ids=(members||[]).map(x=>x.conversation_id);if(!ids.length){conversations=[];$('conversationList').innerHTML='<div class="empty">ยังไม่มีบทสนทนา<br>เพิ่มเพื่อนเพื่อเริ่มแชต</div>';return}const {data:cs}=await sb.from('conversations').select('*').in('id',ids).order('created_at',{ascending:false});const {data:allMembers}=await sb.from('conversation_members').select('conversation_id,user_id').in('conversation_id',ids);const others=[...new Set((allMembers||[]).filter(x=>x.user_id!==user.id).map(x=>x.user_id))];const {data:people}=others.length?await sb.from('profiles').select('id,display_name,avatar_url').in('id',others):{data:[]};const {data:msgs}=await sb.from('messages').select('conversation_id,body,created_at,sender_id').in('conversation_id',ids).order('created_at',{ascending:false});conversations=(cs||[]).map(c=>{const mem=(allMembers||[]).filter(m=>m.conversation_id===c.id);const p=(people||[]).find(x=>mem.some(m=>m.user_id===x.id));const last=(msgs||[]).find(m=>m.conversation_id===c.id);return {...c,label:c.kind==='group'?c.title:(p?.display_name||'แชตส่วนตัว'),otherId:p?.id,last:last?.body||'เริ่มบทสนทนา'}});renderConversations()}
+function renderConversations(){const q=($('conversationSearch')?.value||'').toLowerCase();const list=conversations.filter(c=>c.label.toLowerCase().includes(q));$('conversationList').innerHTML=list.length?list.map(c=>`<button class="chat-row ${currentConversation===c.id?'selected':''}" onclick="openConversation('${c.id}')"><div class="avatar">${esc(initials(c.label))}</div><div style="min-width:0;flex:1"><b>${esc(c.label)}</b><div class="last">${esc(c.last)}</div></div></button>`).join(''):'<div class="empty">ไม่พบบทสนทนา</div>'}
+function filterConversations(){renderConversations()}
+async function openConversation(id){currentConversation=id;const c=conversations.find(x=>x.id===id);$('roomTitle').textContent=c?.label||'บทสนทนา';$('roomSub').textContent=c?.kind==='group'?'ห้องสนทนากลุ่ม':'แชตส่วนตัว';$('roomAvatar').textContent=initials(c?.label);$('messageInput').disabled=false;$('sendButton').disabled=false;renderConversations();await loadMessages(id);const {data:mem}=await sb.from('conversation_members').select('id').eq('conversation_id',id).eq('user_id',user.id).maybeSingle();if(mem)await sb.from('conversation_members').update({last_read_at:new Date().toISOString()}).eq('id',mem.id);if(currentChannel)sb.removeChannel(currentChannel);currentChannel=sb.channel('messages-'+id).on('postgres_changes',{event:'INSERT',schema:'public',table:'messages',filter:'conversation_id=eq.'+id},payload=>{appendMessage(payload.new);}).subscribe()}
+async function loadMessages(id){const {data,error}=await sb.from('messages').select('id,sender_id,body,created_at').eq('conversation_id',id).is('deleted_at',null).order('created_at',{ascending:true}).limit(100);if(error)return $('messages').innerHTML='<div class="empty">'+esc(error.message)+'</div>';$('messages').innerHTML='';(data||[]).forEach(appendMessage);$('messages').scrollTop=$('messages').scrollHeight}
+function appendMessage(m){if(m.conversation_id!==currentConversation)return;if($('messages').querySelector(`[data-mid="${m.id}"]`))return;const mine=m.sender_id===user.id,el=document.createElement('div');el.className='msg'+(mine?' mine':'');el.dataset.mid=m.id;const time=new Date(m.created_at).toLocaleTimeString('th-TH',{hour:'2-digit',minute:'2-digit'});el.innerHTML=`<div class="bubble">${esc(m.body)}</div><small>${mine?'คุณ · ':''}${time}</small>`;$('messages').appendChild(el);$('messages').scrollTop=$('messages').scrollHeight;const c=conversations.find(x=>x.id===currentConversation);if(c)c.last=m.body}
+async function sendMessage(e){e.preventDefault();const body=$('messageInput').value.trim();if(!body||!currentConversation)return;const {error}=await sb.from('messages').insert({conversation_id:currentConversation,sender_id:user.id,body});if(error)return toast(error.message);$('messageInput').value='';}
+async function loadTeams(){if(!sb||!user)return;const {data:members,error}=await sb.from('team_members').select('team_id,role,status').eq('user_id',user.id).eq('status','active');if(error)return;const ids=(members||[]).map(x=>x.team_id);const {data}=ids.length?await sb.from('teams').select('*').in('id',ids).order('created_at',{ascending:false}):{data:[]};teams=(data||[]).map(t=>({...t,myRole:members.find(m=>m.team_id===t.id)?.role}));$('teamList').innerHTML=teams.length?teams.map(t=>`<div class="item"><div class="item-main"><div class="avatar">⚽</div><div><b>${esc(t.name)}</b><small>${esc(t.description||'ทีม OnanaPLAY')} · ${t.myRole==='owner'?'หัวหน้าทีม':'สมาชิก'}</small></div></div><div class="item-actions"><button class="btn small secondary" onclick="openTeamChat('${t.id}')">แชตทีม</button><button class="btn small" onclick="openInvite('${t.id}')">เชิญเพื่อน</button></div></div>`).join(''):'<div class="empty">ยังไม่มีทีมของคุณ<br>กด “สร้างทีม” เพื่อเริ่มตั้งตี้</div>'}
+async function createTeam(){const name=$('newTeamName').value.trim();if(!name)return toast('กรุณาตั้งชื่อทีม');const {data:t,error}=await sb.from('teams').insert({name,description:$('newTeamDesc').value.trim(),owner_id:user.id,visibility:$('newTeamVisibility').value}).select().single();if(error)return toast(error.message);const {error:me}=await sb.from('team_members').insert({team_id:t.id,user_id:user.id,role:'owner'});if(me)return toast('สร้างทีมแล้ว แต่เพิ่มสมาชิกไม่สำเร็จ: '+me.message);const {data:c,error:ce}=await sb.from('conversations').insert({kind:'group',title:t.name,created_by:user.id}).select().single();if(ce)return toast('สร้างทีมแล้ว แต่เปิดห้องแชตไม่สำเร็จ: '+ce.message);const {error:cm}=await sb.from('conversation_members').insert({conversation_id:c.id,user_id:user.id,role:'owner'});if(cm)return toast(cm.message);closeModal('teamModal');$('newTeamName').value='';$('newTeamDesc').value='';await loadTeams();await loadConversations();toast('สร้างทีมและห้องแชตกลุ่มเรียบร้อย')}
+function openCreateTeam(){if(!user)return showView('auth');openModal('teamModal')}
+async function openTeamChat(teamId){const t=teams.find(x=>x.id===teamId);if(!t)return;const {data:members}=await sb.from('team_members').select('user_id').eq('team_id',teamId).eq('status','active');const ids=(members||[]).map(x=>x.user_id);if(!ids.length)return;const {data:profiles}=await sb.from('profiles').select('id,display_name').in('id',ids);const title=t.name;let {data:c}=await sb.from('conversations').select('id').eq('kind','group').eq('title',title).eq('created_by',t.owner_id).maybeSingle();if(!c){toast('ไม่พบห้องแชตของทีม');return}const {data:existing}=await sb.from('conversation_members').select('user_id').eq('conversation_id',c.id);const have=new Set((existing||[]).map(x=>x.user_id));const add=ids.filter(x=>!have.has(x));if(add.length){const {error}=await sb.from('conversation_members').insert(add.map(user_id=>({conversation_id:c.id,user_id})));if(error)console.warn(error.message)}await loadConversations();showView('chat');openConversation(c.id)}
+function openInvite(teamId){$('inviteTeamId').value=teamId;$('inviteSearch').value='';$('inviteResults').innerHTML='<div class="empty">ค้นหาเพื่อนเพื่อเชิญเข้าทีม</div>';openModal('inviteModal')}
+async function searchInvitePeople(){const q=$('inviteSearch').value.trim();if(q.length<2)return $('inviteResults').innerHTML='<div class="empty">พิมพ์อย่างน้อย 2 ตัวอักษร</div>';const {data,error}=await sb.from('profiles').select('id,display_name,username').neq('id',user.id).or(`display_name.ilike.%${q}%,username.ilike.%${q}%`).limit(12);if(error)return toast(error.message);$('inviteResults').innerHTML=(data||[]).map(p=>`<div class="item"><div class="item-main"><div class="avatar">${esc(initials(p.display_name))}</div><div><b>${esc(p.display_name)}</b><small>@${esc(p.username||'player')}</small></div></div><button class="btn small" onclick="inviteToTeam('${p.id}')">เชิญ</button></div>`).join('')||'<div class="empty">ไม่พบผู้เล่น</div>'}
+async function inviteToTeam(target){const {error}=await sb.from('team_invites').insert({team_id:$('inviteTeamId').value,invited_user_id:target,invited_by:user.id,note:'ชวนเข้าร่วมทีม OnanaPLAY'});if(error)return toast(error.message);toast('ส่งคำเชิญเข้าทีมแล้ว')}
+async function loadMyBook(){if(!sb||!user)return;const {data:invites}=await sb.from('team_invites').select('*').eq('invited_user_id',user.id).eq('status','pending').order('created_at',{ascending:false});pendingInvites=invites||[];const teamIds=[...new Set(pendingInvites.map(x=>x.team_id))];const {data:inviteTeams}=teamIds.length?await sb.from('teams').select('id,name,owner_id').in('id',teamIds):{data:[]};window.inviteTeams=inviteTeams||[];$('inviteTabCount').textContent=pendingInvites.length?`(${pendingInvites.length})`:'';$('bookCount').textContent=pendingInvites.length;$('bookCount').classList.toggle('hidden',!pendingInvites.length);renderMyBook()}
+function myBookTab(el,tab){document.querySelectorAll('#mybook .tab').forEach(x=>x.classList.remove('on'));el.classList.add('on');activeMyBook=tab;renderMyBook()}
+async function renderMyBook(){if(activeMyBook==='invites'){const list=pendingInvites;$('myBookContent').innerHTML=list.length?list.map(i=>{const t=(window.inviteTeams||[]).find(x=>x.id===i.team_id);return `<div class="item invite"><div style="min-width:0"><h3>📩 คำเชิญเข้าร่วมตี้</h3><p>คุณได้รับคำเชิญเข้าร่วมทีม <b>${esc(t?.name||'ทีมฟุตบอล')}</b>${i.event_date?' · '+esc(i.event_date):''}${i.start_time?' เวลา '+esc(i.start_time):''}</p><small class="muted">${esc(i.note||'คำเชิญจากสมาชิกทีม')}</small></div><div class="item-actions"><button class="btn small" onclick="respondInvite('${i.id}','accepted','${i.team_id}')">เข้าร่วม</button><button class="btn small danger" onclick="respondInvite('${i.id}','rejected')">ปฏิเสธ</button></div></div>`}).join(''):'<div class="empty">ไม่มีคำเชิญที่รอตอบรับ<br>เมื่อมีคนชวนเข้าทีม คำเชิญจะแสดงที่นี่</div>'}
+if(activeMyBook==='teams'){await loadTeams();$('myBookContent').innerHTML=teams.length?teams.map(t=>`<div class="item"><div class="item-main"><div class="avatar">⚽</div><div><b>${esc(t.name)}</b><small>${t.myRole==='owner'?'คุณเป็นหัวหน้าทีม':'คุณเป็นสมาชิกทีม'}</small></div></div><button class="btn small" onclick="showView('teams')">ดูทีม</button></div>`).join(''):'<div class="empty">คุณยังไม่ได้เข้าร่วมทีม</div>'}
+if(activeMyBook==='bookings'){const {data,error}=await sb.from('bookings').select('*').eq('booked_by',user.id).order('created_at',{ascending:false});$('myBookContent').innerHTML=error?`<div class="empty">${esc(error.message)}</div>`:(data||[]).length?data.map(b=>`<div class="item"><div class="item-main"><div class="avatar">▦</div><div><b>${esc(b.venue_name)} ${esc(b.field_name||'')}</b><small>${esc(b.booking_date)} · ${esc(b.start_time)} · ${b.duration_minutes} นาที · ฿${Number(b.total_price).toLocaleString()}</small></div></div><span class="tag">${esc(b.status)}</span></div>`).join(''):'<div class="empty">ยังไม่มีรายการจองสนาม</div>'}}
+async function respondInvite(id,status,teamId){const {error}=await sb.from('team_invites').update({status,updated_at:new Date().toISOString()}).eq('id',id);if(error)return toast(error.message);if(status==='accepted'){const {error:e}=await sb.from('team_members').upsert({team_id:teamId,user_id:user.id,role:'member',status:'active'},{onConflict:'team_id,user_id'});if(e)return toast('ตอบรับแล้ว แต่เพิ่มเข้าทีมไม่สำเร็จ: '+e.message);const {data:team}=await sb.from('teams').select('name,owner_id').eq('id',teamId).single();let {data:c}=await sb.from('conversations').select('id').eq('kind','group').eq('title',team.name).eq('created_by',team.owner_id).maybeSingle();if(c)await sb.from('conversation_members').upsert({conversation_id:c.id,user_id:user.id},{onConflict:'conversation_id,user_id'})}await loadMyBook();await loadTeams();await loadConversations();toast(status==='accepted'?'เข้าร่วมทีมเรียบร้อย':'ปฏิเสธคำเชิญแล้ว')}
+async function createBooking(){const venue=$('venueName').value.trim(),date=$('reserveDate').value,time=$('reserveTime').value;if(!venue||!date||!time)return toast('กรอกชื่อสนาม วันที่ และเวลาให้ครบ');const {error}=await sb.from('bookings').insert({booked_by:user.id,venue_name:venue,field_name:$('fieldName').value.trim(),booking_date:date,start_time:time,duration_minutes:Number($('reserveDuration').value),total_price:Number($('reservePrice').value||0),notes:$('reserveNotes').value.trim()});if(error)return toast(error.message);toast('บันทึกรายการจองแล้ว');activeMyBook='bookings';showView('mybook');document.querySelectorAll('#mybook .tab').forEach((x,i)=>x.classList.toggle('on',i===2));await renderMyBook()}
+async function loadNotifications(){if(!sb||!user)return;const {data:fr}=await sb.from('friend_requests').select('id,sender_id,created_at').eq('receiver_id',user.id).eq('status','pending');const {data:ti}=await sb.from('team_invites').select('id,team_id,created_at').eq('invited_user_id',user.id).eq('status','pending');const total=(fr?.length||0)+(ti?.length||0);$('noticeCount').textContent=total;$('noticeCount').classList.toggle('hidden',!total);const names={};const ids=(fr||[]).map(x=>x.sender_id);if(ids.length){const {data:p}=await sb.from('profiles').select('id,display_name').in('id',ids);(p||[]).forEach(x=>names[x.id]=x.display_name)}const teamsIds=[...new Set((ti||[]).map(x=>x.team_id))];const {data:ts}=teamsIds.length?await sb.from('teams').select('id,name').in('id',teamsIds):{data:[]};const html=[...(fr||[]).map(x=>`<div class="noticebox"><b>👤 ${esc(names[x.sender_id]||'ผู้เล่น')} ส่งคำขอเป็นเพื่อน</b><small>ไปที่เมนูเพื่อนเพื่อยืนยันคำขอ</small></div>`),...(ti||[]).map(x=>`<div class="noticebox"><b>⚽ คำเชิญเข้าทีม ${(ts||[]).find(t=>t.id===x.team_id)?.name||''}</b><small>ตรวจสอบและตอบรับได้ใน My Book</small></div>`)];$('notificationList').innerHTML=html.join('')||'<div class="empty">ไม่มีการแจ้งเตือนใหม่</div>'}
+init();
 </script>
-</body>
-</html>
+</body></html>
